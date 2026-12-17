@@ -2,9 +2,9 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; base-uri 'none'; form-action 'none'">
-<title>明星志愿 · 上海市</title>
+<title>明星志愿 · 魔都</title>
 <style>
 :root{
   --ink:#2d2c51;--ink2:#514e76;--muted:#716d85;--pale:#f4f1fb;--line:#e6dfef;
@@ -12,13 +12,15 @@
   --paper:#fffdfb;--white:rgba(255,254,253,.94);
   --shade:0 10px 32px #35224828,0 2px 3px #42255121;
   --edge:clamp(16px,2.7vw,62px);--top:clamp(62px,9vh,92px);--dock:clamp(86px,12vh,116px);
+  --safe-t:env(safe-area-inset-top,0px);--safe-b:env(safe-area-inset-bottom,0px);
+  --safe-l:env(safe-area-inset-left,0px);--safe-r:env(safe-area-inset-right,0px);
   --left:clamp(246px,20.6vw,345px);--right:clamp(213px,17.8vw,310px);
   font-family:"Microsoft YaHei UI","Microsoft YaHei","PingFang SC",system-ui,sans-serif;
   color:var(--ink);font-size:clamp(14px,.97vw,18px);line-height:1.55;
 }
 *{box-sizing:border-box}
 body,h1,h2,h3,h4,p,figure,ul,ol{margin:0}
-body{background:#282044;overflow:hidden}
+body{background:#282044;overflow:hidden;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 button,input,textarea,select{font:inherit;color:inherit}
 button{background:none;border:0;display:inline-flex;align-items:center;justify-content:center;gap:.5em;cursor:pointer;padding:0;line-height:1.38;transition:transform .16s,box-shadow .16s,background-color .16s,filter .16s;user-select:none;-webkit-tap-highlight-color:transparent}
 button:not([aria-disabled]):hover{transform:translateY(-2px);filter:brightness(1.04)}
@@ -99,6 +101,23 @@ svg{display:block}
 #tip.tip-wide{max-width:min(45rem,calc(100vw - 24px));font-size:.9rem;line-height:1.45;padding:.7rem .9rem}
 #tip.tip-wide #tip-body{gap:.16rem}
 #tip.tip-dense{max-width:calc(100vw - 24px);font-size:12px;line-height:1.32}
+#tip-shield{position:fixed;inset:0;z-index:49;background:#17133366;touch-action:pinch-zoom}
+#tip.touch-tip{
+  --gutter:max(10px,var(--safe-l),var(--safe-r));
+  width:min(34rem,100% - 2*var(--gutter));max-width:none;left:50%;transform:translateX(-50%);
+  max-height:calc(85dvh - var(--safe-t) - var(--safe-b));top:auto;bottom:calc(var(--safe-b) + 12px);
+  padding:.95rem 1.1rem;pointer-events:auto;overflow:auto;overscroll-behavior:contain;touch-action:pan-y pinch-zoom;
+  font-size:max(15px,1rem);line-height:1.6
+}
+#tip.touch-tip.above{top:calc(var(--safe-t) + 12px);bottom:auto}
+#tip.touch-tip .tip-top{display:flex;position:sticky;top:-1rem;align-items:center;gap:.78rem;background:#302951;padding:.48rem .94rem;margin:-.95rem -1.1rem .7rem;border-bottom:1px solid #fffae733}
+#tip.touch-tip strong{flex:1;min-width:0;margin:0}
+#tip.touch-tip .figure{white-space:normal}
+#tip-dismiss{display:none}
+#tip.touch-tip #tip-dismiss{display:flex;align-items:center;font-size:.92rem;border-radius:12px;color:white;background:#ffffff24;font-weight:700;min-width:54px;min-height:39px}
+@media(any-pointer:coarse){
+  [data-tip]:not(input,textarea,select),[data-tip] img{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+}
 .odds-pill{display:inline-flex;align-items:center;flex:none;border:1px solid currentColor;font-size:.8em;font-weight:800;line-height:1.35;padding:.03em .47em;border-radius:20px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .odds-line{display:flex;gap:.55rem;align-items:center;flex-wrap:wrap;color:#365386;font-weight:700;font-size:.93rem}
 .odds-line strong{color:#137972}
@@ -149,7 +168,8 @@ svg{display:block}
 .create .field .trait-choices{width:100%}
 .create .field .chips:has(.trait-choices){min-width:0}
 .create-panel .scroll{min-height:0;scrollbar-gutter:stable}
-.create-panel .scroll>.field,.create-panel .scroll>.row{flex-shrink:0}
+.create-panel .scroll>*{flex-shrink:0}
+.create .create-panel .explain{display:block}
 .create-info h2,.create-panel .explain{overflow-wrap:anywhere}
 .tag.sky{background:#eaf2ff;border-color:#afcefa;color:#365a9c}
 .tag.health{background:#fff1eb;border-color:#edb39d;color:#9d4730}
@@ -176,12 +196,16 @@ svg{display:block}
 .person-art{pointer-events:none;overflow:visible;filter:drop-shadow(0 8px 12px #2c133c42)}
 .face-zone{pointer-events:all;cursor:help;outline:0}
 .face-zone:focus-visible{outline:0;stroke:#ffd18d;stroke-width:3;stroke-dasharray:6 6}
-.artboard>.person-art{position:absolute;width:auto;aspect-ratio:754/964;transform-origin:50% 55%}
+.artboard>.person-art,.portrait-slot>.person-art{position:absolute;width:auto;aspect-ratio:754/964;transform-origin:50% 55%}
 .stardust{opacity:.86;mix-blend-mode:screen;animation:pulse 4s ease-in-out infinite}
+#app[inert] .stardust,#overlay[inert] .stardust{animation-play-state:paused}
 @keyframes pulse{0%,100%{opacity:.52}50%{opacity:1}}
 @keyframes arrive{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
 #app{position:relative;isolation:isolate;height:100vh;height:100dvh;overflow:hidden}
-#app>.artboard{z-index:-1}
+#app>.artboard,.playfield>.home{z-index:-1}
+.playfield{position:relative;isolation:isolate;height:100%}
+.portrait-slot{position:absolute;inset:0;pointer-events:none}
+.pocket{display:none}
 .intro .wash{background:radial-gradient(ellipse 47% 72% at 14% 39%,#fff6eae8 0%,#fff2e3af 48%,transparent 100%),linear-gradient(0deg,#302054a1,transparent 28%)}
 .intro .lead{height:138%;left:66%;top:3%;transform:translateX(-50%) rotate(-3deg)}
 .intro .artist{height:106%;left:46%;top:14%;transform:translateX(-50%) rotate(-9deg)}
@@ -356,6 +380,8 @@ svg{display:block}
 .feature{border-radius:21px;overflow:clip;isolation:isolate;position:relative;background:#d1b7ec;display:flex;flex-direction:column;justify-content:flex-end;border:2px solid #fff;box-shadow:var(--shade);height:clamp(325px,55vh,670px)}
 .feature .person-art{position:absolute;z-index:-1;left:50%;height:105%;top:2%;transform:translateX(-50%);width:auto}
 .feature .label{background:linear-gradient(0deg,#2e214afc,#2e214abd 64%,transparent);padding:4rem 1.2rem 1.1rem;color:white}
+.feature .label,.role-art .summary{pointer-events:none}
+:is(.feature .label,.role-art .summary) :is(button,[data-tip]){pointer-events:auto}
 .feature .label small{color:#eee6fc}
 .feature .label h2,.npc-card h3,.sheet-head h2,.phone h3,.live-caption h3{overflow-wrap:anywhere}
 .feature .label h2{min-width:0}
@@ -731,7 +757,7 @@ svg{display:block}
 .role-card.active{border-color:#ef728b;box-shadow:0 4px 20px #ac486c1f}
 .role-card .role-art{height:clamp(108px,18.5vh,222px);position:relative;isolation:isolate;border-radius:13px;overflow:hidden;background:#413457}
 .role-card .role-art .backdrop{opacity:.78}
-.role-card .person-art{position:absolute;right:-12%;height:174%;top:2%;width:auto;z-index:-1}
+.role-card .person-art{position:absolute;left:77%;transform:translateX(-50%);height:174%;top:2%;width:auto;z-index:-1}
 .role-art .summary{position:absolute;inset:0;background:linear-gradient(90deg,#241940de,transparent 90%);display:flex;flex-direction:column;align-items:start;justify-content:end;gap:.3rem;color:white;padding:.94rem}
 .role-art h3{font-size:1.38rem;letter-spacing:.05em;text-shadow:0 1px 5px #261544aa}
 .role-art small{color:#fff3d0}
@@ -825,6 +851,13 @@ svg{display:block}
 .settings-row{display:flex;gap:1rem;padding:.8rem 1rem;background:linear-gradient(115deg,#f2ecff,#ffedf0);border:1px solid #e6d9ee;border-radius:18px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 .settings-row .switch{padding:.64rem .92rem;border-radius:12px;border:1px solid #c6badd;color:#554d8c;background:white;font-weight:700}
 .settings-row>button{flex:1;white-space:nowrap}
+.audio-desk{display:grid;grid-template-columns:auto minmax(0,1fr);gap:.58rem 1.25rem}
+.audio-desk label{display:flex;align-items:center;gap:.7rem;color:#554b83;white-space:nowrap}
+.audio-desk input{width:100%;padding:0;border:0;height:40px;background:transparent;cursor:pointer;accent-color:#bd3e69}
+.audio-desk output{min-width:3.2em;text-align:right;font-variant-numeric:tabular-nums}
+.audio-desk small{grid-column:1/-1;color:#6d5a77}
+.settings-links{display:grid;grid-template-columns:1fr 1fr;gap:.68rem}
+.settings-links button{padding-inline:.42rem}
 .tune-sheet .sheet-body{padding-bottom:0}
 .tune-sheet .block{padding:.95rem}
 .tune-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.66rem}
@@ -914,7 +947,7 @@ svg{display:block}
   .title-menu{width:min(70vw,290px)}.title-menu button{height:43px}.title-menu .primary{height:52px}.credits{font-size:10px}.credits>span:first-child{display:none}
   .topbar{flex-wrap:wrap;align-content:start}.date{padding:.47rem .82rem}.date b{font-size:1.02rem}
   .resources{order:3;width:100%;justify-content:space-between}.resource{font-size:1rem}.circle{height:2.5rem;width:2.5rem;min-width:2.5rem}
-  .sidecard{top:105px}.identity .stats:not(.vitals),.avatar.big,.sheet-head .tag{display:none}
+  .sidecard{top:105px}.identity .stats:not(.vitals),.sheet-head .tag{display:none}
   .identity .vitals{border:0;margin-bottom:0;padding:0}.identity h2{font-size:1.13rem}.identity{background:#fffcfaf0}
   .commands{top:100px;bottom:calc(var(--dock) + 9rem);gap:8px}
   .command{padding:.45em;min-height:35px;font-size:.94rem;height:6.5vh}.command .icon-block{height:2em;width:2em}
@@ -1068,6 +1101,461 @@ svg{display:block}
   .identity:has(.echo-card:nth-child(3)) .vitals{margin:.14rem 0;padding:.17rem 0}
   .identity:has(.echo-card:nth-child(3)) .avatar.big{height:2.6rem;width:2.6rem}
 }
+/* The same stage and actions reflow around a clear portrait, without remounting on rotation. */
+@media(max-width:740px),(max-width:1100px) and (orientation:portrait),(max-height:560px){
+  :root{font-size:clamp(14px,3.94vw,17px)}
+  #app:has(.playfield){overflow:auto}
+  .playfield{
+    --pad:clamp(8px,2.6vw,18px);--inset:max(var(--pad),(100% - 720px)/2);
+    display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(181px,1fr) auto auto auto;
+    grid-template-areas:"top" "vitals" "photo" "news" "actions" "dock";gap:clamp(6px,1.15dvh,12px);
+    height:auto;min-height:100%;overflow:clip;padding:calc(7px + var(--safe-t)) max(var(--safe-r),var(--inset)) calc(7px + var(--safe-b)) max(var(--safe-l),var(--inset))
+  }
+  .playfield:has(.disk-alert){padding-top:calc(36px + var(--safe-t))}
+  .disk-alert{padding:var(--safe-t) .45rem 0;line-height:1.22}
+  .playfield .regular,.playfield .identity :is(.persona,.rank-row,.stats:not(.vitals),.stars-ability,.desk-links),
+  .playfield .echo-area>:not(.pocket),.playfield .name>.ico,.command>.ico,.playfield .resource small{display:none}
+  .playfield .pocket{display:inline-flex}
+  .playfield>.home{display:contents}
+  .home .wash{background:linear-gradient(180deg,#33254866,transparent 31%,transparent 60%,#241c46bf)}
+  .home .portrait-slot{grid-area:photo;position:relative;z-index:-1;min-height:0}
+  .home .person-art{top:0;bottom:auto;left:55%;height:min(172%,136vw);max-width:none}
+  .playfield>:is(.topbar,.sidecard,.dialogue,.commands,.dock){position:relative;inset:auto;width:100%;height:auto;transform:none;min-width:0}
+  .topbar{grid-area:top;display:flex;flex-wrap:wrap;gap:.32rem;align-items:center}
+  .playfield .circle{width:2.65rem;min-width:2.65rem;height:2.65rem}
+  .playfield .date{min-width:0;gap:.37rem;min-height:2.65rem;padding:.26rem .65rem;border-radius:1.2rem}
+  .playfield .date b{letter-spacing:0;font-size:1rem;white-space:nowrap}
+  .playfield .date .ico{display:block;font-size:1rem}
+  .playfield .date span{font-size:.84rem;white-space:nowrap;padding:.16em .47em}
+  .resources{order:3;width:100%;justify-content:space-around;padding:.04rem .2rem}
+  .resource{padding:.45rem .1rem;gap:.27rem;min-width:0;flex:1;font-size:.95rem;font-variant-numeric:tabular-nums}
+  .resource:nth-child(-n+2){flex:1.45}
+  .resource .ico{font-size:1.07em}
+  .sidecard{grid-area:vitals;z-index:1}
+  .playfield .identity{padding:.38rem .55rem;overflow:visible;border-radius:16px;background:var(--white)}
+  .playfield .identity-main{display:flex;gap:.58rem;align-items:center;overflow:visible}
+  .playfield .identity .name{width:38%;min-width:0;gap:.42rem}
+  .playfield .name h2{font-size:1.06rem}
+  .playfield .identity .name .avatar.big{display:inline-block;width:2.75rem;height:2.75rem}
+  .playfield .name .small{font-size:.8rem}
+  .playfield .identity .identity-main .vitals{flex:1;margin:0;padding:0;gap:.7rem;grid-template-columns:repeat(3,minmax(0,1fr));border:0}
+  .playfield .vitals .stat{display:grid;grid-template-columns:1fr auto;justify-items:start;gap:.32rem 0;align-items:baseline;padding:.38rem 0}
+  .playfield .vitals small{width:auto;letter-spacing:0;font-size:.89rem}
+  .playfield .vitals small .ico{display:none}
+  .playfield .vitals b{font-size:.99rem;min-width:0}
+  .playfield .vitals .mini-meter{grid-column:1/-1;grid-row:2;width:100%;height:.37rem}
+  .playfield .identity .echo-area{position:absolute;top:calc(100% + .65rem);left:0;max-width:30%;padding:0;margin:0;border:0}
+  .pocket-state{min-height:2.5rem;color:#fff7e5;background:#392f5de8;border:1px solid #fff9;border-radius:14px;font-size:.86rem;font-weight:800;padding:.3rem .62rem;gap:.35em;box-shadow:var(--shade)}
+  .pocket-state.urgent{background:#a52c53}
+  .playfield>.dialogue{grid-area:news;display:block;margin-top:.76rem;min-height:4.9rem;padding:1.25rem 1.6rem .65rem .9rem;border-radius:16px;letter-spacing:.01em}
+  .playfield .dialogue .speaker{top:-1.14rem;left:.8rem;font-size:.91rem;border-radius:.76rem;padding:.28rem .86rem}
+  .playfield .dialogue p{font-size:.97rem;line-height:1.5;-webkit-line-clamp:2}
+  .playfield .dialogue .change-strip{flex-wrap:nowrap;margin-bottom:.16rem;max-height:none}
+  .playfield .dialogue .change-strip+p{font-size:.92rem;-webkit-line-clamp:1}
+  .playfield .change-strip>*{flex:none}
+  .dialogue .change-strip .range{display:none}
+  .commands{grid-area:actions;display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:.56rem .33rem}
+  .playfield .command{grid-column:span 2;flex-direction:column;justify-content:center;gap:.15rem;height:auto;min-height:3.9rem;border-radius:14px;padding:.33rem 0;font-size:.9rem;letter-spacing:0;box-shadow:0 3px 0 #4935594d}
+  .playfield .command .icon-block{width:1.95em;height:1.95em;border-radius:10px}
+  .playfield .command:is(.main,:last-child){grid-column:span 5;grid-row:1;flex-direction:row;gap:.5em;min-height:3.05rem;font-size:1.05rem;border-radius:1.4rem;box-shadow:0 3px 0 #a23960}
+  .playfield .command:last-child{background:linear-gradient(110deg,#564ca3,#467abe);color:white;box-shadow:0 3px 0 #343077}
+  .playfield .command:last-child .icon-block{background:#ecf7ff;color:#3966a5}
+  .playfield>.dock{grid-area:dock;padding:.25rem;gap:.18rem;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));border-radius:17px;background:#fffaf5f5}
+  .playfield .dock button{min-height:3.04rem;font-size:.87rem;line-height:1.3;gap:.16rem}
+  .playfield .dock .ico{font-size:1.25em}
+  .dock .deposit{font-size:.9em;padding:.2em .55em;max-width:none;z-index:1}
+}
+@media(max-width:355px){
+  .playfield .date .ico{display:none}
+  .playfield .identity .name .avatar.big{width:2.18rem;height:2.18rem}
+  .playfield .identity .name{width:33%}
+  .playfield .identity .identity-main .vitals{gap:.45rem}
+  .playfield .command:not(.main,:last-child){font-size:.83rem}
+}
+@media(min-width:600px) and (max-height:560px){
+  :root{font-size:14px}
+  .playfield{
+    --inset:9px;grid-template-columns:minmax(0,1fr) min(39vw,375px);grid-template-areas:"top top" "vitals actions" "photo actions" "news dock";
+    grid-template-rows:auto auto minmax(131px,1fr) auto;gap:6px 14px;align-items:stretch
+  }
+  .playfield .topbar{flex-wrap:nowrap;justify-content:space-between}
+  .topbar .fill,.playfield .date .ico{display:none}
+  .playfield .resources{order:0;max-width:540px}
+  .playfield .date{flex:none}
+  .playfield .resource{font-size:.9rem}
+  .playfield .commands{grid-template-columns:repeat(2,minmax(0,1fr));gap:.49rem}
+  .playfield .commands .command{grid-row:auto;grid-column:auto;flex-direction:row;gap:.32rem;min-height:2.65rem;font-size:.94rem;border-radius:1.4rem}
+  .playfield .commands .command:last-child{grid-column:1/-1;grid-row:1}
+  .playfield>.dock{grid-template-columns:repeat(3,minmax(0,1fr));gap:.2rem}
+  .playfield .dock button{flex-direction:row;min-height:2.25rem;font-size:.9rem;gap:.3em}
+  .playfield .dock button:nth-child(4):after{display:none}
+  .playfield>.dialogue{align-self:end}
+  .home .person-art{height:169%;left:53%}
+}
+.week-slot,.planner-switch,.compact-link,.live-artist,.plan-status{display:none}
+.curtain{height:var(--usable,100dvh);top:var(--keyboard-top,0px);padding:max(var(--safe-t),3.5vh) max(var(--safe-r),3vw) max(var(--safe-b),3.5vh) max(var(--safe-l),3vw)}
+.sheet-body{min-height:0}
+.sheet-body,.story,.create-panel .scroll{scroll-padding-block:.65rem}
+.story>*,.confirm .sheet-body>*{flex-shrink:0}
+.tune-sheet .sheet-body{scroll-padding-bottom:6rem}
+@media(pointer:coarse),(max-width:940px){
+  .curtain,.glass{backdrop-filter:none}
+  .curtain:not(.cutscene){background:#1c133db5}
+  .stardust{animation:none;mix-blend-mode:normal;opacity:.7}
+  input:not([type=range]),select,textarea,.sheet .plan-tools select,.sheet .tune-fields input{font-size:max(16px,1rem)}
+  .scroll,.create-panel .scroll,.tabbed .sheet-body{scrollbar-gutter:auto}
+  button:not([aria-disabled]):hover{transform:none}
+  .sheet-body .link,.sheet-nav .link,.sheet-body .rename,.sheet-body .face-link{min-height:2.35rem}
+  .sheet-body .face-link.face-only{min-width:2.35rem}
+  .face-link .avatar.mini{min-width:25px;min-height:25px}
+  .sheet-head .circle,.create-visual .circle,.tools .circle,.story .circle{width:40px;height:40px;min-width:40px}
+  .sheet .btn,.sheet .chips .btn,.sheet .tabs .btn,.create .chips .btn,.trait-choice,.social-switch button{min-height:40px}
+  .sheet .link,.sheet .btn,.sheet .primary,.sheet .dark,.story button,.create .btn{overflow-wrap:anywhere;white-space:normal;min-width:0}
+  .sheet .tag,.story .tag{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+  :is(.sheet,.story) :is(.grid,.stack,.row,.chips,.split,.social-grid,.pitch-line)>*{min-width:0}
+  :is(.sheet,.story) :is(.avatar,.icon-block,.cover-art,.rating,.circle){flex-shrink:0}
+  .sheet-body :is(.block,.notice,.card-option,.metric,.memo,.small-board),.story,.tune-footer{overflow-wrap:anywhere}
+  .sheet-body :is(.block,.btn,.dark,.primary,.notice,.memo,.card-option,.small-board,.table),.story{line-height:1.5}
+  :is(.sheet,.story) :is(.btn,.primary,.dark,.tag,.card-option,.notice,.metric,.movement,.explain,.table,.memo,.row,.flow) .figure{white-space:normal;overflow-wrap:anywhere}
+  .sheet-body :is(.btn,.primary,.dark):has(.odds-pill){flex-wrap:wrap;gap:.32rem}
+}
+@media(max-width:1000px){
+  .sheet[data-page=calendar] .sheet-nav{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.42rem .85rem}
+  .sheet[data-page=calendar] .tabs{width:100%;max-width:18rem}
+  .calendar-commit,.planner-switch{grid-column:1/-1;gap:.42rem}
+  .calendar-commit{margin:0;display:flex}
+  .calendar-commit button{padding:.47rem .45rem;flex:1 1 auto;min-width:0}
+  .calendar-commit .primary{flex-grow:2}
+  .planner-switch{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:.2rem 0 0}
+  .planner-switch .btn{padding:.36rem .3rem;font-size:.92rem;border-radius:12px}
+  .planner-switch .picked{background:#6355a3;color:#fff;border-color:#594c99}
+  .plan-status{display:inline;font-size:.9em;color:var(--blue)}
+  .month-desk{grid-template-columns:minmax(0,1fr)}
+  .month-desk>aside{grid-row:1}
+  .planner:is([data-section=focus],[data-section=edit])>:not(.month-desk),
+  .planner[data-section=edit] .month-pages,.planner:not([data-section=edit],[data-section=focus]) .plan-tools,
+  .planner:not([data-section=month]) :is(.month-grid,.calendar-key),
+  .planner[data-section=month] :is(.plan-reading,.plan-today,.opportunity,.plan-insight),
+  .planner[data-section=focus] :is(.month-key,.plan-reading),
+  .planner[data-section=week] .month-pages>:is(.meet-strip,.meet-card),
+  .planner[data-section=week] .month-key:empty,.planner .month-art{display:none}
+  .planner:not([data-section=week])>.follow-desk{display:none}
+  .planner[data-section=week]>.plan-insight,.planner[data-section=week]>.opportunity{order:2}
+  .planner[data-section=week] .plan-reading{order:-1}
+  .planner .plan-tools{gap:.65rem}
+  .plan-tools .plan-strategy{gap:.58rem}
+  .month-desk .plan-tools .btn,.plan-tools .plan-strategy select,.meet-box .budget-entry{min-height:42px}
+  .plan-tools .daily-picker{max-height:none;overflow:visible}
+  .planner .plan-today{padding:.72rem;gap:.58rem}
+  .plan-today .fill,.opportunity .fill{flex-basis:100%}
+  .planner .plan-today button{flex:1 0 auto;padding:.47rem}
+  .plan-today h3{font-size:1.04rem}
+  .planner .plan-reading{background:#f3effa;padding:.6rem;gap:.5rem}
+  .forecast-days{grid-template-columns:minmax(0,1fr);gap:.36rem}
+  .planner .appointment .day-num .pocket{display:inline}
+  .forecast-day{font-size:.98rem;grid-template-columns:minmax(0,1fr)}
+  .forecast-day>:not(.week-slot){display:none}
+  .forecast-day .week-slot span{white-space:normal;overflow-wrap:anywhere}
+  .forecast-day .week-slot{display:flex;gap:.65rem;min-height:3.8rem;align-items:center;width:100%;text-align:left;border-radius:12px;border:1px solid #e3def1;border-left:4px solid var(--kind);padding:.35rem .58rem;background:#fff}
+  .week-slot .week-date{display:grid;justify-items:center;min-width:2.8rem;padding-right:.56rem;border-right:1px solid #e6e1f1}
+  .week-slot .fill>small{display:block}
+  .week-slot .face-link{min-height:0;margin-right:.22rem;max-width:65%}
+  .week-slot strong{color:var(--kind);font-size:1rem;white-space:nowrap}
+  .week-slot strong .ico{font-size:.9em}
+  .month-key .row{width:100%}
+  .month-key .btn{flex:1}
+  .month-grid{grid-template-columns:repeat(auto-fit,minmax(min(22%,6.9rem),1fr));gap:.47rem}
+  .month-grid>:is(.weekday,span){display:none}
+  .planner .month-grid .appointment{padding:.5rem;min-height:5rem;gap:.35rem}
+  .planner .appointment .day-kind,.planner .appointment .day-num small{font-size:.82rem}
+  .planner .appointment b,.planner .appointment.contact b{font-size:.9rem}
+  .planner .appointment .face-link{min-height:0;max-width:100%}
+}
+@media(max-width:740px){
+  #toast:not(:empty){width:94vw;max-width:480px;padding:.64rem .86rem;bottom:calc(var(--safe-b) + 12px);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;overflow-wrap:anywhere}
+  .tools{top:calc(var(--safe-t) + .6rem);right:max(var(--safe-r),var(--edge));gap:.5rem}
+  .credits{bottom:calc(var(--safe-b) + .64rem);justify-content:center;font-size:.78rem;gap:1.14rem}
+  .credits:before{content:"轻点选择 · 长按说明"}
+  .title-page{padding:calc(var(--safe-t) + max(4.1rem,9dvh)) 0 calc(var(--safe-b) + max(3rem,7.6dvh))}
+  .intro .wash{background:linear-gradient(180deg,#fff2e599,transparent 44%,#2d205438 70%,#211538bf)}
+  .intro .lead{height:min(81dvh,124vw);left:55%;top:27%;bottom:auto}
+  .intro .artist{height:min(64dvh,93vw);left:16%;top:32%;bottom:auto}
+  .intro .manager{height:min(66dvh,98vw);left:89%;top:32%;bottom:auto}
+  .logo{margin:0}
+  .logo h1{font-size:min(15.5vw,9.25dvh)}
+  .title-menu{gap:clamp(9px,1.8dvh,15px)}
+  .title-menu button{height:clamp(44px,6.7dvh,56px);font-size:1.14rem}
+  .title-menu .primary{height:clamp(51px,8dvh,68px);font-size:1.3rem}
+  .create{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,29%) minmax(0,1fr);gap:.45rem;position:relative;isolation:isolate;padding:calc(var(--safe-t) + .5rem) max(var(--safe-r),.6rem) calc(var(--safe-b) + .5rem) max(var(--safe-l),.6rem)}
+  .create .artboard{z-index:-1}
+  .create .person-art{top:calc(var(--safe-t) + .4rem);left:27%;height:min(69dvh,85vw)}
+  .create-visual{height:100%;min-height:0}
+  .create-info{top:0;bottom:0;left:54%;right:0;margin-block:auto;height:fit-content;max-height:100%;overflow:auto;padding:.62rem .5rem;border-radius:16px;font-size:.89rem}
+  .create-info h2{font-size:1.09rem;line-height:1.3;margin-bottom:0}
+  .create-info .tag{white-space:normal;padding:.24rem .36rem}
+  .create-info .persona{grid-template-columns:repeat(2,minmax(0,1fr));gap:.31rem;margin-top:.4rem}
+  .create-info .persona .tag{padding:.28em .08em;font-size:.8rem}
+  .create-panel{max-height:100%;height:100%;padding:.85rem .82rem;gap:.65rem;border-radius:21px}
+  .create-panel .scroll{padding:.22rem .18rem .55rem;gap:.72rem}
+  .create-panel .kicker{font-size:.72rem}
+  .create-panel h2{font-size:1.3rem}
+  .create-panel .row{gap:.48rem}
+  .create-panel .role-option{padding:.8rem;gap:.77rem}
+  .role-option .icon-block{font-size:1.1rem;width:2.7rem;height:2.7rem}
+  .role-option h3{font-size:1.16rem;margin-bottom:.25rem}
+  .role-option p{font-size:.93rem;line-height:1.55}
+  .paths,.paths.compact{gap:.52rem}
+  .paths .path-tile{padding:.65rem;gap:.48rem}
+  .path-tile .path-icon{width:2rem;height:2rem}
+  .path-tile .path-label{font-size:1rem}
+  .field{grid-template-columns:4.3em minmax(0,1fr);gap:.62rem}
+  .create-panel .scroll>.row{display:grid;grid-template-columns:auto minmax(0,1fr) auto}
+  .create-panel input{padding:.51rem .65rem;width:100%}
+  .create-panel .scroll>.row>[data-do=random]{grid-column:2/-1}
+  .create-panel .chips{align-items:center}
+  .swatch{width:2.45rem;height:2.45rem}
+  .curtain{padding:calc(var(--safe-t) + 5px) max(var(--safe-r),5px) calc(var(--safe-b) + 5px) max(var(--safe-l),5px)}
+  .sheet,.sheet.large{width:100%;border-radius:18px}
+  .sheet-head{padding:.52rem .72rem;gap:.45rem;min-height:3.45rem}
+  .sheet-head .icon-block,.sheet-head .kicker{display:none}
+  .sheet-head h2{font-size:1.21rem;letter-spacing:0}
+  .sheet-head .tag{display:inline-flex;white-space:nowrap;font-size:.85rem;gap:.24em;padding:.28em .48em}
+  .sheet-body,.tabbed .sheet-body{padding:.78rem}
+  .sheet-body .block,.tune-sheet .block,.sheet-body .notice,.sheet-body .message{padding:.75rem}
+  .sheet-body .row,.story .row{gap:.55rem}
+  .sheet-body .metric{font-size:1.16rem}
+  .sheet .btn,.sheet .dark,.sheet .primary,.story .btn,.story .primary,.create-panel .btn,.create-panel .primary{padding-inline:.66rem}
+  .sheet-body :is(.link,.btn,.primary,.dark),.story button{min-height:40px}
+  .sheet .tabs{gap:.32rem;width:100%}
+  .sheet .tabs[data-count="6"]{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .sheet .tabs .btn{border-radius:12px;padding:.29rem .2rem;line-height:1.32;font-size:.92rem}
+  .sheet-nav{padding:.38rem .7rem;gap:.34rem}
+  .sheet-nav>.dark,.sheet-nav>.link{width:100%;min-height:36px;padding:.32rem}
+  .sheet .sheet-body .split,.audition,.listing,.room-items .split{grid-template-columns:minmax(0,1fr);gap:.85rem}
+  .sheet-body .card-option{gap:.55rem;padding:.68rem}
+  .notice,.explain,.plan-insight,.compact-copy,.pipeline-clue,.plan-reading{font-size:.94rem}
+  .block .movement{white-space:normal;overflow-wrap:anywhere;flex-wrap:wrap;gap:.15rem .4rem;font-size:.89rem}
+  .change-strip .movement{white-space:nowrap;flex-wrap:nowrap}
+  .load-summary{gap:.46rem}
+  .load-summary>div{padding:.7rem .55rem}
+  .load-summary strong{font-size:1.12rem}
+  .lesson-line{display:grid;grid-template-columns:1fr auto auto}
+  .lesson-line>div:first-child{width:auto!important;grid-column:1}
+  .lesson-line .fill{grid-row:2}
+  .lesson-line button{grid-row:1/3}
+  .lesson-line .stat{gap:.3rem}
+  .lesson-line .stat small{width:auto;white-space:normal;text-align:left}
+  .lesson-line .stat b{min-width:auto}
+  .sheet .compact-link{display:flex;justify-content:center}
+  .job-content .list-scroll{max-height:clamp(160px,36dvh,320px);padding-inline:.1rem}
+  .job-content .listing .cover-art{width:2.7rem;height:4rem}
+  .job-content .book-card{gap:.78rem}
+  .job-content .casting-choice{gap:.22rem .3rem}
+  .casting-banner{padding:.75rem;gap:.62rem}
+  .casting-banner h3{font-size:1.18rem}
+  .audition .feature,.campaign .feature{height:clamp(135px,23dvh,206px)}
+  .audition .feature .person-art,.campaign .feature .person-art{height:180%;left:76%;top:0}
+  .audition .feature .label,.campaign .feature .label{width:100%;padding:.8rem 42% .8rem .95rem;background:linear-gradient(90deg,#2b2548ed,#3227458c 49%,transparent 75%)}
+  .campaign .label .face-link{max-width:100%;font-size:1.12rem}
+  .audition .feature .label h2{font-size:1.21rem}
+  .audition .sticky{gap:.2rem}
+  .audition .flow-strip span{font-size:.86rem}
+  .pitch-line{gap:.48rem}
+  .pitch-line .chips .btn{padding-inline:.28rem}
+  .month-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .planner .month-grid .appointment{padding:.42rem}
+  .planner .plan-today .btn{flex:auto}
+  .planner .plan-today .primary{flex:auto;font-size:.94rem}
+  .month-desk .meet-box>.row{flex-wrap:wrap}
+  .meet-box .link{padding:.2rem .3rem;font-size:.88rem}
+  .month-desk .plan-tools .slot-groups .btn{padding-inline:.18rem;font-size:.89rem}
+  .sheet-nav .planner-switch .btn{font-size:.92rem;padding:.33rem .22rem}
+  .contact-picker b,.meet-card b{overflow-wrap:anywhere}
+  .repeat-summary{padding:.58rem .82rem;max-height:26dvh}
+  .log-entry .log-heading h3{flex-basis:100%}
+  .sheet-body .log-entry .movement{font-size:.88rem}
+  .sheet .tune-fields,.sheet .tune-fields.pro{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tune-fields label{font-size:.96rem}
+  .tune-sheet .tune-footer{padding:.38rem 0;display:grid;grid-template-columns:minmax(0,.75fr) minmax(0,1fr)}
+  .tune-footer .fill{grid-column:1/-1}
+  .settings-row{padding:.75rem;gap:.3rem}
+  .audio-desk{grid-template-columns:minmax(0,1fr)}
+  .save-list .save-row{padding:.68rem;gap:.5rem}
+  .save-row .avatar,.save-row .icon-block{width:2.5rem;height:2.5rem;border-radius:16px}
+  .confirm .sheet-body,.live .story,.story{padding:1.12rem}
+  .confirm .sheet-body>h2,.story h2,.live-title h2{font-size:1.44rem}
+  .confirm .sheet-body>.row:last-child{position:sticky;bottom:-1.1rem;padding:.56rem 0 .91rem;background:linear-gradient(transparent,#fffafc 8%);margin-bottom:-.88rem}
+  .cutscene{align-items:flex-end;overflow:clip}
+  .story{width:100%;margin:0;max-height:69%;border-radius:22px}
+  .cutscene .person-art{top:var(--safe-t);height:min(74%,115vw);left:53%}
+  .story p{font-size:1rem;line-height:1.72}
+  .story .card-option{padding:.8rem;gap:.55rem}
+  .story .card-option .fill{overflow-wrap:anywhere}
+  .live-artist{display:block}
+  .live .on-air{left:.64rem;top:calc(var(--safe-t) + .64rem);font-size:.72rem;letter-spacing:.06em;padding:.4rem .52rem}
+  .live .story>.row:first-child{position:sticky;top:-1.1rem;background:#fff8f5;z-index:2;padding:.32rem 0}
+  .story .kicker{letter-spacing:.1em}
+  .story .grid.three{gap:.36rem}
+  .score-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .social-grid,.outing-grid,.npc-grid{gap:.55rem}
+  .social-choice{padding:.66rem}
+  .social-choice .truncate{white-space:normal;overflow-wrap:anywhere}
+  .social-choice small,.social-mode-note,.plan-tools small,.casting-choice .summary{font-size:.88rem}
+  .npc-card{min-width:0}
+  .npc-card .photo{height:clamp(121px,35vw,195px)}
+  .npc-card .caption{padding:.6rem}
+  .cast-filter{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.53rem}
+  .cast-filter input{grid-column:1/-1}
+  .social-switch button{font-size:1rem}
+  .sheet .wardrobe{gap:.62rem}
+  .wardrobe .feature{height:clamp(176px,34dvh,325px)}
+  .wardrobe .feature .person-art{height:149%;left:31%}
+  .wardrobe .feature .label{background:linear-gradient(90deg,transparent 36%,#2f254cb8 65%,#30264de6);padding:.7rem .66rem .7rem 54%;min-height:100%;display:flex;flex-direction:column;justify-content:center}
+  .wardrobe>.sticky{display:contents}
+  .wardrobe .world-note{grid-row:3}
+  .style-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}
+  .style-options :is(.primary,small){grid-column:1/-1}
+  .sheet-body .style-options .card-option{display:grid;grid-template-columns:auto minmax(0,1fr);padding:.42rem;font-size:.94rem;gap:.27rem .45rem}
+  .style-options .avatar.tiny{width:2.6rem;height:2.6rem}
+  .style-options .card-option>:last-child{grid-column:1/-1;justify-self:center}
+  .style-options .small{font-size:.83rem}
+  .sheet .venue-choices{grid-template-columns:repeat(6,minmax(0,1fr))}
+  .venue-choices .btn{grid-column:span 2;font-size:.94rem;padding:.47rem .22rem}
+  .venue-choices .btn:nth-last-child(-n+2){grid-column:span 3}
+  .venue-choices .tier-mark{font-size:.79rem}
+  .sheet .campaign .shelf .btn{padding:.49rem .16rem}
+  .campaign .table{font-size:.93rem}
+  .table th,.table td{font-size:.92rem;padding:.7rem .25rem}
+  .table .face-link .who,.table .avatar,.table .face-link{white-space:normal;overflow-wrap:anywhere}
+  .block:has(>.table){overflow-x:auto}
+  .sheet[data-page=bank] .grid:not(.three){grid-template-columns:minmax(0,1fr)}
+  .grid.three>.block{padding:.59rem}
+  .chart-line{overflow:hidden}
+  .sheet[data-page=bank] .metric,.story .metric{font-size:1.08rem}
+  .settlement .block{padding:.61rem}
+  .story .grid.three,.sheet .grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .sheet .grid.three.adapt{grid-template-columns:minmax(0,1fr)}
+  .sheet-body .tune-footer :is(.btn,.primary){font-size:.95rem}
+}
+@media(max-width:520px){
+  .sheet-head .tag{font-size:.81rem}
+  .month-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .grid:has(>article.block),.grid:has(>.block.stack){grid-template-columns:minmax(0,1fr)}
+  .sheet :is(.chips.even-six,.chips.even-four){grid-template-columns:repeat(2,minmax(0,1fr))}
+  .audition .pitch-line>b{flex:none;max-width:2.5em}
+  .sheet .contract-options .primary,.sheet .contract-options .btn{padding:.6rem .33rem}
+  .sheet .plan-today .fill{min-width:100%}
+  .sheet .meet-budget .budget-entry{width:6rem}
+  .sheet .meet-box .meet-controls{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr)}
+  .meet-controls .btn{font-size:.9rem}
+  .sheet[data-page=bank] .table{display:block}
+  .sheet[data-page=bank] .table thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  .sheet[data-page=bank] .table tbody{display:grid;gap:.58rem}
+  .sheet[data-page=bank] .table tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border-bottom:1px solid var(--line);padding:.36rem 0;gap:.44rem .75rem}
+  .sheet[data-page=bank] .table td{border:0;display:grid;gap:.1rem;text-align:left;padding:.2rem;font-size:1rem}
+  .sheet[data-page=bank] .table td:before{content:attr(data-label);font-size:.85rem;color:#655d80}
+  .sheet[data-page=bank] .table tr:has(td:nth-child(5))>td:first-child{display:block;grid-column:1/-1;font-weight:800}
+  .sheet[data-page=bank] .table tr:has(td:nth-child(5))>td:first-child:before{content:none}
+  .sheet[data-page=bank] .table td .face-link{justify-self:start}
+}
+@media(max-width:355px){
+  .sheet-head .tag .ico,.sheet-head .tag.aqua{display:none}
+  .sheet-head h2{font-size:1.1rem}
+  .sheet-body,.tabbed .sheet-body,.sheet-nav{padding-inline:.55rem}
+  .sheet-body .social-grid{grid-template-columns:1fr}
+  .sheet-nav .calendar-commit button{font-size:.85rem}
+}
+@media(min-width:741px) and (max-width:1100px) and (orientation:portrait){
+  :root{font-size:clamp(15px,1.94vw,17px)}
+  .title-page{margin:0;width:100%;padding:calc(var(--safe-t) + 8dvh) 0 calc(var(--safe-b) + 9dvh);justify-content:space-between}
+  .title-page .logo{margin:0}
+  .title-page h1{font-size:min(14vw,9dvh)}
+  .title-menu{width:min(51vw,375px);gap:1.04rem}
+  .title-menu button,.title-menu .primary{font-size:1.45rem;height:clamp(48px,6.5dvh,74px)}
+  .intro .lead{left:54%;height:min(87vw,68dvh);top:29%}
+  .intro .artist,.intro .manager{height:min(73vw,58dvh);top:34%}
+  .intro .artist{left:21%}.intro .manager{left:84%}
+  .create{grid-template-columns:minmax(0,.68fr) minmax(0,1fr)}
+  .create .person-art{left:23%;top:11%;height:min(78vw,69vh)}
+  .create-info{bottom:7%;padding:1rem}
+  .create-info h2{font-size:1.32rem}
+  .create .persona{grid-template-columns:1fr 1fr}
+  .create-panel{padding:1rem}
+  .create .field{grid-template-columns:4.4em minmax(0,1fr)}
+  .create .trait-choices{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .create-panel .scroll>.row{display:grid;grid-template-columns:auto minmax(0,1fr) auto}
+  .create-panel #name{width:100%}
+  .create-panel [data-do=random]{grid-column:2/-1}
+  .sheet .tabs .btn{font-size:.92rem}
+  .sheet .tabs[data-count="6"]{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .sheet .listing,.audition,.studio-view,.split.left-small,.skill-board{grid-template-columns:minmax(245px,.75fr) minmax(0,1.25fr);gap:.8rem}
+  .sheet .score-grid:not(.review){grid-template-columns:repeat(4,minmax(0,1fr))}
+  .sheet .chips.even-four,.social-grid,.outing-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .sheet .listing .cover-art{display:none}
+  .role-card .trait-choices{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .tools{top:calc(1.2rem + var(--safe-t))}
+  .credits{bottom:calc(1.2rem + var(--safe-b))}
+}
+@media(max-height:560px) and (min-width:600px){
+  .title-page{width:41%;margin-left:max(2%,var(--safe-l));justify-content:center;padding:1rem 0 2.5rem;gap:1rem}
+  .intro .lead{height:123%;left:67%;top:6%}
+  .intro .artist{height:88%;left:48%;top:16%}
+  .intro .manager{height:103%;left:88%;top:11%}
+  .title-menu{width:min(32vw,285px);gap:9px}
+  .title-menu .primary,.title-menu button{height:clamp(40px,11.5dvh,55px);font-size:1.07rem}
+  .title-page .logo{margin:0}
+  .logo h1{font-size:min(8vw,13dvh)}
+  .credits{font-size:.75rem;bottom:max(.36rem,var(--safe-b))}
+  .tools{right:max(var(--safe-r),1rem);top:max(.61rem,var(--safe-t))}
+  .create{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,64%);grid-template-rows:1fr;gap:.6rem;padding:calc(6px + var(--safe-t)) max(9px,var(--safe-r)) calc(6px + var(--safe-b)) max(9px,var(--safe-l))}
+  .create-visual{height:100%;min-height:0}
+  .create-info{left:0;bottom:0;right:0;top:auto;max-height:42%;padding:.55rem;overflow:auto}
+  .create-info>p{display:none}
+  .create-info h2,.create-panel h2{font-size:1.23rem}
+  .create-info .persona{margin-top:.2rem;grid-template-columns:repeat(2,minmax(0,1fr));gap:.32rem}
+  .create .person-art{height:105%;left:19%;top:3%}
+  .create .trait-choices{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .create .create-panel{padding:.64rem .88rem;gap:.42rem;max-height:100%;height:100%;border-radius:17px}
+  .create-panel .kicker,.cutscene .live-caption{display:none}
+  .cutscene .live-artist{display:block}
+  .cutscene .story{max-height:100%;width:62%;margin:0 0 0 38%;padding:1rem;gap:.73rem}
+  .cutscene .person-art{height:110%;left:20%;top:6%}
+  .cutscene .on-air{top:.5rem;left:max(var(--safe-l),.5rem);font-size:.75rem}
+  .story h2{font-size:1.36rem}
+}
+@media(max-height:560px){
+  .curtain{padding:calc(4px + var(--safe-t)) max(var(--safe-r),6px) calc(4px + var(--safe-b)) max(var(--safe-l),6px)}
+  .sheet-head{padding:.28rem .66rem;gap:.55rem;min-height:0}
+  .sheet-head .kicker,.sheet-head .icon-block{display:none}
+  .sheet-head h2{font-size:1.18rem}
+  .sheet-head .circle{width:36px;height:36px;min-width:36px}
+  .sheet .sheet-nav{gap:.4rem;max-height:34dvh;overflow-y:auto;padding:.35rem .66rem}
+  .sheet-nav>.dark,.sheet-nav>.link{width:auto}
+  .sheet .sheet-nav .tabs{flex:1;min-width:50%}
+  .sheet .tabs .btn,.planner-switch .btn,.calendar-commit button{font-size:.88rem;min-height:36px;padding:.3rem .22rem}
+  .sheet :is(.sheet-body,.tabbed .sheet-body){padding:.68rem}
+  .sheet .repeat-summary{max-height:21dvh}
+  .sheet .tune-footer{position:static}
+  .confirm .sheet-body>.row:last-child{position:static;padding:0;margin:0}
+  .sheet[data-page=calendar] .sheet-nav{grid-template-columns:minmax(0,1fr) minmax(0,1.45fr);gap:.3rem .65rem}
+  .sheet[data-page=calendar] .sheet-nav>b{display:none}
+  .sheet[data-page=calendar] .calendar-commit{grid-column:2}
+  .sheet[data-page=calendar] .planner-switch{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-height:490px) and (max-width:599px){
+  .title-page{padding:3.5rem 0 2.5rem}
+  .title-menu button,.title-menu .primary{height:39px;font-size:1rem}
+  .sheet[data-page=calendar] .sheet-nav{grid-template-columns:minmax(0,1fr) auto}
+  .sheet[data-page=calendar] .calendar-commit{grid-column:1/-1}
+}
+@media(max-width:940px),(pointer:coarse){
+  .typing .create{height:var(--usable,100dvh);margin-top:var(--keyboard-top,0)}
+  .typing .create-panel{grid-column:1/-1;grid-row:1/-1}
+  .typing .create-visual{visibility:hidden}
+  .typing .create .scroll{gap:.45rem}
+  .typing .create-panel>.row:first-child{display:none}
+  .typing .sheet:focus-within :is(.sheet-nav,.tune-footer){display:none}
+}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -1076,7 +1564,8 @@ svg{display:block}
 <div id="overlay"></div>
 <div id="prompt"></div>
 <div id="toast" role="status"></div>
-<div id="tip" role="tooltip" hidden><strong id="tip-heading"></strong><div id="tip-body"></div><div id="tip-lock"></div></div>
+<div id="tip-shield" hidden></div>
+<div id="tip" role="tooltip" hidden><div class="tip-top"><strong id="tip-heading"></strong><button id="tip-dismiss" type="button">收起</button></div><div id="tip-body"></div><div id="tip-lock"></div></div>
 <input type="file" id="import" accept=".json,application/json" hidden>
 <noscript>请在 Edge 或 Chrome 中启用 JavaScript，再打开游戏。</noscript>
 <script>
@@ -1552,7 +2041,7 @@ function portrait(a, cls='', crop='body', expression='calm', mirror=false,help=n
 }
 </script>
 <script>
-// Shanghai, seen from the west bank of the Huangpu.
+// Skyline seen from the west bank of the Huangpu.
 const skyPaint = [
   ['#448ee5','#82cdf6','#c4edff','#fff4dd','#87b5d5','#558bba','#377ca7','#74c4d2','#fffef4','#cfdef4','#ffd394'],
   ['#5a74c6','#b299e5','#ffbeac','#ffecb1','#bd91af','#976a97','#5c5888','#df8ca0','#fff2c7','#f9c1bf','#ffe681'],
@@ -3007,17 +3496,17 @@ const SPACES=[
    ['虹口 SOHO',3800,1800000,1600,0,'虹口 · 团队工位，作品表现 +1'],
    ['M50 创意园办公室',10500,4300000,4800,1,'普陀 · 旧厂房改造，作品表现 +2'],
    ['静安嘉里中心',38000,13000000,18500,3,'静安 · 董事会议室，作品表现 +4'],
-   ['上海中心大厦',124000,42000000,59000,4,'陆家嘴 · 云端总部，作品表现 +5']],
-  [['上海育音堂',0,0,0,0,'小型现场 · 近距离演出'],
-   ['上海 MAO Livehouse',0,0,860,1,'黄浦 · 乐队俱乐部'],
-   ['上海文化广场',0,0,1800,2,'徐汇 · 镜框式剧场'],
+   ['魔都中心大厦',124000,42000000,59000,4,'陆家嘴 · 云端总部，作品表现 +5']],
+  [['魔都育音堂',0,0,0,0,'小型现场 · 近距离演出'],
+   ['魔都 MAO Livehouse',0,0,860,1,'黄浦 · 乐队俱乐部'],
+   ['魔都文化广场',0,0,1800,2,'徐汇 · 镜框式剧场'],
    ['梅赛德斯-奔驰文化中心',0,0,12800,5,'浦东 · 万人场馆巡演巨幕'],
-   ['上海体育场',0,0,39000,6,'徐汇 · 露天体育场环形舞台']],
+   ['魔都体育场',0,0,39000,6,'徐汇 · 露天体育场环形舞台']],
   [['创智天地练习间',0,0,0,0,'杨浦 · 自助琴房，免费使用'],
    ['上生·新所排练厅',2800,1280000,1300,0,'长宁 · 镜面舞室，创作表现 +1'],
-   ['上海音乐谷录音棚',8600,3600000,4200,1,'虹口 · 专业录音，创作表现 +2'],
+   ['魔都音乐谷录音棚',8600,3600000,4200,1,'虹口 · 专业录音，创作表现 +2'],
    ['上影车墩摄影棚',29500,9500000,12500,3,'松江 · 实景制片，创作表现 +4'],
-   ['上海科技影都虚拟棚',98000,33200000,44000,5,'松江 · 环幕制作，创作表现 +6']]
+   ['魔都科技影都虚拟棚',98000,33200000,44000,5,'松江 · 环幕制作，创作表现 +6']]
 ];
 const placeName=(g,r)=>SPACES[r][g.spaces[r].selected][0];
 function placeGate(g,r,i) {
@@ -3111,25 +3600,25 @@ const HEROES=[look(0,0,0,0,1,0),look(0,1,1,0,2,5,1,4),look(1,3,2,0,3,1,0,2)];
 const DEFAULT_NAMES=['夏星澄','叶知晴','陆之遥'];
 // Fictional adult performers; their public career motifs are combined, not biographies.
 const PEOPLE=[
-  ['邓梓棋',23,'创作歌手',0,2,0,look(0,2,7,0,0,3,1,1),'擅长用高音撑起副歌，写过许多上海街头的故事。想做一张自己从头编到尾的唱片。','想把练习室里留下的旧歌重新唱一遍，给它们一次重新长大的机会。','先听她重新编曲','一起整理录音'],
+  ['邓梓棋',23,'创作歌手',0,2,0,look(0,2,7,0,0,3,1,1),'擅长用高音撑起副歌，写过许多魔都街头的故事。想做一张自己从头编到尾的唱片。','想把练习室里留下的旧歌重新唱一遍，给它们一次重新长大的机会。','先听她重新编曲','一起整理录音'],
   ['王奕博',25,'演员、歌手',0,1,2,look(1,3,4,0,0,5,0,0),'从团体舞台转到剧组，收工后仍会对着玻璃窗练习走位。','有人说我只能演优等生。下一部戏，我想试试菜市场里的鱼贩。','去市场观察一天','帮他对一场哭戏'],
   ['宋倩',24,'演员、歌手',0,5,1,look(0,1,5,1,3,4,2,3),'短发、亮色耳返与精准舞步。从舞台团体走到片场，最爱把舞蹈融进人物设计。','家乡那支街舞队还在桥下练习，我想把首场个人演出带回去。','把桥下改成舞台','为舞队争取赞助'],
   ['沈滕',28,'喜剧演员',0,3,1,look(1,4,7,1,2,3,0,2),'从话剧小剧场起步，擅长用停顿制造喜感，在地方台试过即兴节目。','镜头一关，我其实不太会说话。今晚能一起安静坐一会儿吗？','听一晚潮声','陪他录一期电台'],
-  ['贾铃',26,'演员、导演',1,0,2,look(0,4,4,3,0,1,3,2),'爱用喜剧拍普通人的故事，第一次执导的短片入围了上海青年展映。','第一位愿意拍我的导演退休了，电影院只肯给我们一个清晨场。','发起日出放映','邀请幕后团队返场'],
+  ['贾铃',26,'演员、导演',1,0,2,look(0,4,4,3,0,1,3,2),'爱用喜剧拍普通人的故事，第一次执导的短片入围了魔都青年展映。','第一位愿意拍我的导演退休了，电影院只肯给我们一个清晨场。','发起日出放映','邀请幕后团队返场'],
   ['温蓝',27,'时装模特',1,4,0,look(1,2,3,2,2,1,0,4),'金发长辫与中性西装。从海岛走上高定秀场，自有香氛获设计大奖。','品牌给了我橱窗。比起海报，我更想展示家乡的手工染布。','一起去看染坊','做一本工艺画册'],
   ['杨丽苹',29,'舞蹈家、编导',1,5,1,look(0,0,6,0,4,2,2,4),'飞扬的青色长发、东方身韵与现代群舞。她用潮汐和候鸟编了一组新舞。','新舞里有一段完全的静止。赞助人说，那十秒必须热闹。','为沉默留十秒','用灯光替她发声'],
-  ['林骏杰',30,'歌手、音乐制作人',1,2,0,look(1,4,0,2,0,4,0,0),'擅长节奏蓝调与抒情歌。在上海经营一间小录音棚，常帮新人试录。','这次不想用修音了。带点沙哑，也许才像小时候常听的老唱片。','录一版现场','找回第一支乐队'],
-  ['董晴',31,'节目主持人',1,3,2,look(0,1,3,1,2,5,1,2),'琥珀短发，偏爱文化访谈。在上海主持过一档讲创作者故事的深夜节目。','总是我问别人问题。你来当主持人，问我一次真正想做什么吧。','聊她的第一笔稿费','策划特别访谈'],
+  ['林骏杰',30,'歌手、音乐制作人',1,2,0,look(1,4,0,2,0,4,0,0),'擅长节奏蓝调与抒情歌。在魔都经营一间小录音棚，常帮新人试录。','这次不想用修音了。带点沙哑，也许才像小时候常听的老唱片。','录一版现场','找回第一支乐队'],
+  ['董晴',31,'节目主持人',1,3,2,look(0,1,3,1,2,5,1,2),'琥珀短发，偏爱文化访谈。在魔都主持过一档讲创作者故事的深夜节目。','总是我问别人问题。你来当主持人，问我一次真正想做什么吧。','聊她的第一笔稿费','策划特别访谈'],
   ['白初雪',32,'剧集制作人',2,1,2,look(0,0,2,3,3,1,3,1),'银白长发、冷调西装，从历史剧主演走向幕后，监制的悬疑剧刷新平台纪录。','流量很高的结局，却不是编剧写下的那个。我想再试一个版本。','办一次剧本围读','争取双结局发行'],
   ['吴荆',34,'动作演员、导演',2,0,1,look(1,3,7,1,0,0,0,3),'从肢体表演到动作电影，亲自带年轻搭档排练长镜头，后来也当起导演。','我的第一双舞鞋还在旧剧团。能陪我回去看看那些小演员吗？','带去免费体验课','赞助排练场翻新'],
   ['郑雅星',33,'时尚主理人',2,4,0,look(0,2,0,2,0,2,3,4),'珍珠耳饰和光泽妆容。从海岛流行歌手到美妆主理人，推出多肤色底妆线。','第一版样品还是漏了两种肤色。来不及赶发布会，也不能假装没发现。','支持延后发布','重新召集试妆团'],
-  ['周杰轮',36,'歌手、作曲家',2,2,0,look(1,0,1,0,1,4,0,2),'爱把钢琴、节奏蓝调与传统音色编进同一首歌。上海录音棚里，总有他写到一半的旋律。','一首老歌最近又红了。我想请当年的和声歌手回来唱主旋律。','重新排练老歌','帮他寻找合作者'],
-  ['蔡依琳',30,'流行歌手',3,5,1,look(0,2,3,1,2,4,3,3),'擅长把唱跳、造型与舞台概念串成故事。在上海尝试过整场不换景的实验演出。','场馆再大，最想唱的还是排练室里那首没发表的安可曲。','做一场小型安可','留下一段不插电录音'],
+  ['周杰轮',36,'歌手、作曲家',2,2,0,look(1,0,1,0,1,4,0,2),'爱把钢琴、节奏蓝调与传统音色编进同一首歌。魔都的录音棚里，总有他写到一半的旋律。','一首老歌最近又红了。我想请当年的和声歌手回来唱主旋律。','重新排练老歌','帮他寻找合作者'],
+  ['蔡依琳',30,'流行歌手',3,5,1,look(0,2,3,1,2,4,3,3),'擅长把唱跳、造型与舞台概念串成故事。在魔都尝试过整场不换景的实验演出。','场馆再大，最想唱的还是排练室里那首没发表的安可曲。','做一场小型安可','留下一段不插电录音'],
   ['张一谋',39,'电影导演',3,0,2,look(1,4,2,1,3,1,0,2),'摄影出身，重视色彩和群像调度。用老电影院做新导演的第一间教室。','我的处女作只卖出去十四张票。每年这一天，我都会回那家影院。','去看旧片重映','邀请新人讲自己的故事'],
   ['方梨',35,'音乐剧演员',3,3,0,look(0,1,4,3,1,2,2,1),'几何短发和鲜明眼线。从小酒吧到音乐剧主角，获得戏剧、唱片和电影三类大奖。','我喜欢最后一排。能让那里的人跟着笑，才算是演到了心里。','陪她去最后一排','为观众做无障碍字幕'],
   ['许桃音',24,'头部粉丝站长',0,3,1,look(0,2,5,0,4,0,1,1),'热心又讲原则的剪辑师，维护着本地最大的公益应援站。拒绝攀比式消费。','新人的第一排，不该只留给花钱最多的人。你能和我一起把这场活动做成免费的吗？','征集志愿者','联系社区场地'],
   ['程砚',37,'影视投资人',2,4,2,look(1,4,4,1,0,1,0,2),'冷静克制，从连锁影院转向内容投资。他先看现金流，再看故事有没有打动自己。','所有人都说小成本片不值得做。给你一页纸，你准备怎么向我讲这个故事？','从普通观众写起','画出回收曲线'],
-  ['乔望舒',34,'选角导演',1,1,1,look(0,4,7,0,2,3,1,2),'严谨直率，常年在横店与上海两地跑组，喜欢做足观察功课的新人。','试镜名单上有人没交过一张精修照，却写了五页角色笔记。要给他一次机会吗？','安排匿名试戏','找人搭一场戏'],
+  ['乔望舒',34,'选角导演',1,1,1,look(0,4,7,0,2,3,1,2),'严谨直率，常年在横店与魔都两地跑组，喜欢做足观察功课的新人。','试镜名单上有人没交过一张精修照，却写了五页角色笔记。要给他一次机会吗？','安排匿名试戏','找人搭一场戏'],
   ['温序',31,'独立影评人',1,0,2,look(1,3,6,0,3,5,0,2),'挑剔但诚恳，写长评也主持映后谈。比起镜头时长，更在意人物是否立得住。','有位新人来信，说读完我的影评后不敢再演。我想当面把没说完的话讲清楚。','陪他约见新人','一起筹办映后谈'],
   ['沈墨弦',38,'声乐评委',1,2,0,look(0,0,7,1,0,5,2,4),'惜才而严格，做过巡演和声总监。她记住的往往不是最高音，而是歌词里那次停顿。','选秀只剩九十秒，乐队辛苦排的前奏必须删掉。怎样才能不辜负大家？','录下完整版本','重新设计合唱段'],
   ['段知行',32,'资深经纪人',1,5,1,look(1,3,0,3,1,1,0,3),'务实而有边界感，以保护新人合同闻名。擅长接洽跨城剧组和巡演场馆。','十年前签过的第一份合同还在抽屉里，我想给新人做一次免费读约会。','收集典型问题','安排一场模拟谈判'],
@@ -3139,7 +3628,7 @@ const PEOPLE=[
   ['邵弈',25,'街舞社教练',0,5,1,look(1,2,0,1,0,0,0,3),'从街舞社教到社区活动中心，会编舞也能和声。想离开熟悉的街区去巡演。','练习室里最后一个离开的孩子把门钥匙交给了我。他说下次想和我同台。','帮他们排双人舞','筹备第一次公演'],
   ['苏荞',27,'短视频编导',0,3,2,look(0,4,3,1,1,3,0,1),'自编自演，擅长即兴喜剧，最近为长辈拍了一组方言短片。','短片里最受欢迎的不是我，是楼下修鞋的奶奶。她想再拍一次。','去老街取景','请她自己当导演'],
   ['黎景',26,'橱窗陈列师',0,4,0,look(1,4,6,1,2,0,0,4),'喜欢镜头与灯光的陈列师，兼职平面模特，梦想从无声海报走进电影。','第一次有人为我布光。可我最想拍的，是那个躲在灯后的师傅。','轮流站在镜头前','一起策划摄影展'],
-  ['刘得华',45,'演员、歌手',3,0,2,look(1,4,7,0,0,5,0,4),'唱片和银幕两头跑，习惯把人物小传写进歌里。经常帮上海的新人导演读剧本。','我想把同一个人的心事，一半演出来，一半唱出来。','试演车站那段戏','替结尾写副歌'],
+  ['刘得华',45,'演员、歌手',3,0,2,look(1,4,7,0,0,5,0,4),'唱片和银幕两头跑，习惯把人物小传写进歌里。经常帮魔都的新人导演读剧本。','我想把同一个人的心事，一半演出来，一半唱出来。','试演车站那段戏','替结尾写副歌'],
   ['周星池',42,'喜剧演员、导演',3,0,1,look(1,3,2,1,2,0,0,2),'爱从小人物身上找反差，习惯让演员先用最认真的方式说一句荒唐的台词。','没有笑声的那几秒，观众是在想什么？','一起看排练录像','去后排听一次'],
   ['赵丽莹',31,'影视演员',2,1,2,look(0,2,4,0,0,5,1,1),'擅长长篇剧集里的成长戏，随身带着一本按角色年龄分色的笔记。','这场重逢跨了十年。你会先看对方的眼睛，还是手？','重排进门的节奏','找一件旧道具'],
   ['杨蜜',33,'演员、歌手',2,1,0,look(0,0,5,3,1,1,3,4),'在古装戏与都市剧间切换，也为角色唱片尾曲。对镜头焦段特别敏感。','片尾曲听起来太甜了，和这部戏的结局完全不同。','换成清唱试试','剪一版反差预告'],
@@ -4168,7 +4657,7 @@ function receipt(r,text) {
   const compare=r.line===undefined?'':` · ${Math.abs(r.score-r.base)>r.spread?(r.grade?'逆转':'意外失手'):'临场'} ${signed(r.score-r.base)}`;
   return `【${r.verdict}】${failedAttempt(r)}${text}${changes.length?' '+changes.join('，')+'。':''}\n掷点 ${r.die}/100 · ${probability(r)} · 出色 ${r.great}%\n${diceBands(r)}\n${r.why}${compare}`;
 }
-const WELCOME='欢迎来到上海市！今天的日程还是空的。工作、学习、见朋友，或留点时间给自己，都由你决定。';
+const WELCOME='欢迎来到魔都！今天的日程还是空的。工作、学习、见朋友，或留点时间给自己，都由你决定。';
 function newcomer(config,seed=Date.now()>>>0) {
   const {role,name,art,trait,talent}=config, c=CAREERS[role];
   const g={
@@ -4200,7 +4689,7 @@ function newcomer(config,seed=Date.now()>>>0) {
   chanceEncounter(g);
   rival(g).aff=-12;
   for(const id of [1,4,0]) post(g,id,`《${featuredProgram(g,id)}》 · ${NOTES[id]}`);
-  note(g,`${name}来到上海，没有人脉，也没有签约公司。`,g.turn,[-1]);
+  note(g,`${name}来到魔都，没有人脉，也没有签约公司。`,g.turn,[-1]);
   return g;
 }
 function initialContact(n) {
@@ -4886,7 +5375,7 @@ const VENUES=SPACES[2].map(([name],i)=>[name,...[
 ][i]]);
 const FARES=[88,158,268,398];
 const FARE_DEMAND=[1.32,1,.53,.31];
-const CREWS=['青屿制片','上海星光台','云帆发行','青禾片场','沿江影业','小满工作室'];
+const CREWS=['青屿制片','魔都星光台','云帆发行','青禾片场','沿江影业','小满工作室'];
 const MUSIC_JOBS=[
   ['open','酒馆开放麦',5,0,16,360,1,'登台唱一首自己的歌，积累首次现场经验。'],
   ['talent','城市选秀',5,1,29,1250,3,'节目组公开海选。通过复试后进入录制名单。'],
@@ -6255,7 +6744,7 @@ function finalScene(g) {
   const works=g.works.filter(w=>w.owner===g.role);
   const remembered=works.find(w=>!g.role&&trackOf(w)===g.path)||works[0];
   const lane=remembered?trackOf(remembered):g.path;
-  let title='上海散记', text='这段日子没有被通告填满。你合上手账，沿着海岸慢慢走回熟悉的街道。';
+  let title='魔都散记', text='这段日子没有被通告填满。你合上手账，沿着江岸慢慢走回熟悉的街道。';
   if(bad) {title='暂别霓虹';text='你与债权人重排了付款计划。走出办公楼时，远处一扇排练室的窗还亮着。';}
   else if(g.low) {title='按下暂停';text='你把手机切到飞行模式。明年，想以自己的节奏重新站上舞台。';}
   else if(g.role===1&&(works.length||g.founded||team(g).length)) {
@@ -6272,7 +6761,7 @@ function finalScene(g) {
     text=`手账翻到《${remembered.title}》那一页。${memory}`;
   }
   return {title,text,epilogue:g.partner>=0?`${nameOf(g,g.partner)}在海堤上等你，手里是两张只写了出发日期的车票。`:
-    group>=3?`${group} 位好友发来新年语音。你们约好，明年在同一片灯光下重聚。`:'给明年的自己寄一封信吧。此刻的上海市，正在倒数。'};
+    group>=3?`${group} 位好友发来新年语音。你们约好，明年在同一片灯光下重聚。`:'给明年的自己寄一封信吧。此刻的魔都，正在倒数。'};
 }
 const EVENTS={
   strain:['职业倦怠','连续的压力让你很难集中精神。今天的关键决定仍由你做，原合同和返工都不会自动消失。','向信任的人倾诉',{mind:16,heat:-6},'预约专业咨询',{cash:-480,mind:28,risk:-5}],
@@ -6286,7 +6775,7 @@ const EVENTS={
   burnout:['深夜的工作群','最后一趟地铁快停了，团队里还有人没吃晚饭。','先让所有人回家',{energy:17,mind:12,group:6,heat:-5},'一起完成最后一版',{energy:-8,group:-4,skill:3}],
   archive:['正在消失的影院','你常去的老影院贴出了停业通知。店主希望留下最后一场公益放映的记录。','借出自己的设备',{cash:-900,rep:6,fans:300},'做一场口述访谈',{energy:-9,skill:3,rep:3}],
   remix:['意外走红的片段','一段彩排被剪成了热门短视频，二次创作已铺满首页。','开放非商业翻拍',{heat:16,fans:540,risk:7},'整理正式授权',{cash:1900,credit:4,heat:-4}],
-  holiday:['跨年的邀约','上海市邀请一年的奋斗者在倒计时前一起演出。你更想把收官留给谁？','站上跨年舞台',{fans:1300,heat:22,energy:-15},'陪伴最亲近的人',{mind:18,aff:14,group:5}],
+  holiday:['跨年的邀约','魔都跨年晚会邀请忙碌了一年的人们一起登台倒计时。你更想把收官留给谁？','站上跨年舞台',{fans:1300,heat:22,energy:-15},'陪伴最亲近的人',{mind:18,aff:14,group:5}],
   fanclub:['应援站来信','有粉丝透支了生活费，只为冲榜。站长希望你发声，引导大家量力而行。','倡议理性支持',{rep:9,heat:-8,risk:-13},'组织免费见面会',{cash:-1800,rep:6,fans:880}],
   radio:['清晨六点的电台','编导说，今天可以不谈新作，只讲讲一年前的你。','聊一场失败',{mind:12,rep:4,risk:-8},'现场征集问题',{fans:450,heat:10,energy:-8}],
   delay:['回款推迟','合作方希望延后结算上一场推广。财务提议小额折价，换取即刻结清。','折价结清',{cash:1700,credit:3},'用资源位置换',{heat:11}],
@@ -6468,7 +6957,7 @@ const CAMPAIGNS=[
   {name:'直播带货',work:'选品、讲解与售后',days:12,platform:10,energy:22,fees:[55,340,2100,535],need:[150,150,150,150],rep:[0,0,0,0],base:0,skill:'表达与应变'},
   {name:'短视频种草',work:'试用、拍摄与剪辑',days:10,platform:6,energy:15,fees:[30,260,1600,410],need:[0,0,0,0],rep:[0,0,0,0],base:135,skill:'创作与镜头感'},
   {name:'商场站台',work:'造型、交通与现场执行',days:4,platform:0,energy:20,fees:[180,580,2900,980],need:[500,6500,45000,98000],rep:[18,34,55,68],base:1150,skill:'访谈与应变',
-    sites:['五角场快闪店','静安嘉里中心','上海恒隆广场','上海国金中心']},
+    sites:['五角场快闪店','静安嘉里中心','魔都恒隆广场','魔都国金中心']},
   {name:'商业拍摄',work:'样片、造型与棚拍',days:8,platform:4,energy:18,fees:[120,620,3600,1020],need:[100,3800,30000,80000],rep:[14,30,50,64],base:780,skill:'演技与镜头感',
     sites:['电商商品图','品牌画册','全城灯箱广告','全国品牌短片']}
 ];
@@ -7589,14 +8078,15 @@ function instant(g,key,i=0,j=0) {
 </script>
 <script>
 // Local saves and portable backups use the same versioned format.
-const SAVE_VERSION=44, STORE='xinghai.starwish.s44.';
-const LEGACY_VERSIONS=[43,42,41,4,31,3,2];
+const SAVE_VERSION=45, STORE='xinghai.starwish.s45.';
+const LEGACY_VERSIONS=[44,43,42,41,4,31,3,2];
 const LEGACY_KEYS=Object.fromEntries(LEGACY_VERSIONS.map(v=>[v,`xinghai.starwish.s${v}.`]));
 const versionName=v=>v>=10?(v/10).toFixed(1):`${v}.0`;
 const VERSION=versionName(SAVE_VERSION);
+const PREVIOUS=LEGACY_VERSIONS.map(versionName).reverse().join('、');
 const CONVERSION='按月折算，保留原年龄、余额、旧约及待播收益。未来每项旧安排依次占一天。过渡月沿用旧生活与人员标准；在租场地换走前维持旧租金，旧产权只按原价九折回收。';
 const CONTACT_MIGRATION='原「自动攻略人物」改为均衡生活中每 7 天最多穿插 2 次。保留人物、意向、预算及已用金额；只重排自动空档，手排与合约不变。';
-const migrationNote=v=>v===43?'已保存的月策略、互动额度、合同、花絮选择及待结款不变。':v===42?CONTACT_MIGRATION:`${v===41?CONTACT_MIGRATION:''}旧体力与身体、心理与心情分别取平均并四舍五入，只有一项时沿用。负荷只按未结申请和原合同重算；不补加花絮或返工。旧掷点按原规则保留。${v===41||v===4?'日期、已购造型与待回款照旧。':CONVERSION}`;
+const migrationNote=v=>v>=43?'已保存的月策略、互动额度、合同、花絮选择、场地与待结款不变。':v===42?CONTACT_MIGRATION:`${v===41?CONTACT_MIGRATION:''}旧体力与身体、心理与心情分别取平均并四舍五入，只有一项时沿用。负荷只按未结申请和原合同重算；不补加花絮或返工。旧掷点按原规则保留。${v===41||v===4?'日期、已购造型与待回款照旧。':CONVERSION}`;
 let storageIssue='';
 function upgradeV2(record) {
   const old=record.game;
@@ -7762,6 +8252,32 @@ function upgradeV42(record) {
   g.version=SAVE_VERSION;
   return {...record,game:g};
 }
+function updateCityCaptions(g) {
+  // Only generated phrases, never arbitrary posts or names. Equal-length edits keep reference offsets intact.
+  const oldCity='\u4e0a\u6d77';
+  const sites=[...SPACES.flat().map(s=>s[0]),...CAMPAIGNS[2].sites].filter(s=>s.startsWith('魔都'));
+  const fixed=(text,refs=[])=>text.replaceAll(oldCity,(word,at)=>{
+    if(refs.some(([start,len])=>at<start+len&&at+word.length>start)) return word;
+    const left=text.slice(0,at),right=text.slice(at+word.length);
+    if(left.endsWith('来到')&&right==='，没有人脉，也没有签约公司。') return '魔都';
+    if(right.startsWith('星光台提出还价')) return '魔都';
+    if(sites.some(site=>right.startsWith(site.slice(2)))&&
+       (/(已切换至|已九折出售|已订下| · |、)$/.test(left)||right.includes(' · 售票 '))) return '魔都';
+    return word;
+  });
+  if(g.last===WELCOME.replace('魔都',oldCity+'市')) g.last=WELCOME;
+  else g.last=fixed(g.last,g.history.find(h=>g.last.startsWith(h.text))?.refs);
+  for(const h of g.history) h.text=fixed(h.text,h.refs);
+  for(const h of g.calendarLog) h.summary=fixed(h.summary,h.refs);
+  for(const h of [...g.history,...g.calendarLog]) if(h.action) h.action.title=fixed(h.action.title);
+  for(const e of g.ledger) e.label=fixed(e.label,e.refs);
+  for(const e of g.events) if(e.type==='wrap') e.text=fixed(e.text);
+  for(const e of g.echoes) e.source=fixed(e.source);
+  for(const e of g.backlog) e.title=fixed(e.title);
+  for(const c of [g,...g.cast]) if(c.reaction) c.reaction.reason=fixed(c.reaction.reason);
+  for(const post of g.feed) if(post.text.startsWith('#商业合作# 商场站台 · ')&&
+      g.orders.some(o=>o.channel===2&&o.at===post.at&&o.id===post.author)) post.text=fixed(post.text,post.refs);
+}
 function validateSave(record) {
   const require=ok=>{if(!ok) throw new Error('存档数据不完整或版本不兼容。');};
   const integer=(n,min=0,max=Number.MAX_SAFE_INTEGER)=>Number.isSafeInteger(n)&&n>=min&&n<=max;
@@ -7795,13 +8311,14 @@ function validateSave(record) {
     integer(c.profile,0,3)&&bool(c.demo)&&trio(c.styleTag);
   const walletOK=w=>w&&integer(w.income)&&integer(w.cost)&&cash(w.capital)&&cash(w.finance)&&(w.adjust===undefined||cash(w.adjust))&&(w.fixed===undefined||integer(w.fixed,0,w.cost));
   require(record?.format==='star-wish'&&integer(record.saved,1,9e15));
+  const inherited=record.game?.version!==SAVE_VERSION;
   if(record.game?.version===2) record=upgradeV2(record);
   if(record.game?.version===3) record=upgradeV3(record);
   if(record.game?.version===31) record=upgradeCalendar(record);
   if(record.game?.version===4) record=upgradeV4(record);
   if(record.game?.version===41) record=upgradeV41(record);
   if(record.game?.version===42) record=upgradeV42(record);
-  if(record.game?.version===43) record={...record,game:{...structuredClone(record.game),version:SAVE_VERSION}};
+  if([43,44].includes(record.game?.version)) record={...record,game:{...structuredClone(record.game),version:SAVE_VERSION}};
   const g=record.game;
   require(g?.version===SAVE_VERSION&&integer(g.role,0,2)&&str(g.name,24)&&[...g.name].length<=12&&g.name.trim()&&time(g.turn)&&
     bool(g.ended)&&g.ended===g.endedEarly&&[22,26].includes(g.startAge)&&time(g.planEnd)&&Array.isArray(g.cast)&&g.cast.length>=CORE_COUNT);
@@ -7965,6 +8482,7 @@ function validateSave(record) {
       (j.days===undefined||integer(j.days,j.at-j.start+1,120))&&(j.leaves===undefined||integer(j.leaves,0,g.turn))&&
       integer(j.push,0,2)&&integer(j.cost)&& (j.owner===1||integer(j.rate,1));
   })&&g.agenda.every((a,i)=>g.agenda.slice(i+1).every(b=>a.at<startOf(b)||b.at<startOf(a))));
+  if(inherited) updateCityCaptions(g);
   return record;
 }
 function readSlot(index,version=SAVE_VERSION) {
@@ -8081,8 +8599,10 @@ const el=id=>document.getElementById(id);
 const $app=el('app'), $layer=el('overlay'), $prompt=el('prompt');
 let game=null, draft=null, panel='', ui={}, pending=null, toastTimer, sound=false, audio=null;
 let calendarOrigin=null,budgetTimer;
-const $tip=el('tip');
+const $tip=el('tip'),$shield=el('tip-shield');
 let tipAnchor=null, tipDelay, previousDescription;
+let press=null,touchInput=false,blockClick=false;
+const compactPlanner=matchMedia('(max-width:1000px)');
 // Decorate text nodes, never the source HTML. Quotes, names, posts and editable content stay intact.
 const READING_TOKEN=/《[^》\n]*》|「[^」\n]*」|【[^】\n]*】|(?:自动暂停|成功率|爆发率|暂不可用|不能叠加|不会自动|不重复|不占日程|无保底|未达标|不可撤回|已到期|已锁档|先支付|需先|无额外|免费|上限|截止|亏损|保底|违约金|净得|净额|到账|合计|核退|税后|剩余|只读继承)|(?<![A-Za-z0-9])(?:[+−×-]?¥?\d[\d,]*(?:\.\d+)?%?)(?:[～至][+−-]?¥?\d[\d,]*(?:\.\d+)?%?)?/g;
 function readingTone(word,before) {
@@ -8147,16 +8667,17 @@ function formatTip(node) {
 }
 function hideTip() {
   clearTimeout(tipDelay);
+  cancelPress();
   if(!tipAnchor) return;
   if(tipAnchor&&!$tip.hidden) {
     if(previousDescription) tipAnchor.setAttribute('aria-describedby',previousDescription);
     else tipAnchor.removeAttribute('aria-describedby');
   }
-  $tip.hidden=true;
+  $tip.hidden=$shield.hidden=true;
   tipAnchor=null;
 }
-function showTip(node,immediate=false) {
-  if(tipAnchor===node) return;
+function showTip(node,immediate=false,touch=false) {
+  if(tipAnchor===node&&touch===!$shield.hidden) return;
   hideTip();
   if(!node||node.closest('[inert]')) return;
   tipAnchor=node;
@@ -8166,6 +8687,16 @@ function showTip(node,immediate=false) {
     previousDescription=node.getAttribute('aria-describedby');
     node.setAttribute('aria-describedby',previousDescription?`${previousDescription} tip`:'tip');
     $tip.hidden=false;
+    $tip.scrollTop=0;
+    if(touch) {
+      $shield.hidden=false;
+      $tip.style.removeProperty('top');
+      $tip.style.removeProperty('left');
+      $tip.classList.add('touch-tip');
+      const box=node.getBoundingClientRect();
+      if(box.top+box.height/2>innerHeight/2) $tip.classList.add('above');
+      return;
+    }
     if($tip.scrollHeight>$tip.clientHeight+1) $tip.classList.add('tip-wide');
     if($tip.scrollHeight>$tip.clientHeight+1) $tip.classList.add('tip-dense');
     const box=node.getBoundingClientRect(), w=$tip.offsetWidth, h=$tip.offsetHeight;
@@ -8193,24 +8724,69 @@ function showTip(node,immediate=false) {
     $tip.style.top=clamp(y,edge,innerHeight-h-edge)+'px';
   },immediate?0:250);
 }
-// Delegation also covers controls created by switching tabs and filtering the roster.
+// A long press may still dispatch click on the original button after pointerup.
+function cancelPress() {
+  if(press) clearTimeout(press.timer);
+  press=null;
+}
+function touchHint(target) {
+  return target.closest('input,textarea,select,summary,[contenteditable]')?null:target.closest('[data-tip]');
+}
+document.addEventListener('pointerdown',event=>{
+  touchInput=event.pointerType==='touch'||event.pointerType==='pen';
+  blockClick=!event.isPrimary;
+  cancelPress();
+  if(!$shield.hidden) return;
+  hideTip();
+  if(!touchInput||!event.isPrimary||event.button!==0) return;
+  const node=touchHint(event.target);
+  if(!node) return;
+  const timer=setTimeout(()=>{
+    blockClick=true;
+    showTip(node,true,true);
+  },440);
+  press={timer,id:event.pointerId,x:event.clientX,y:event.clientY};
+},{capture:true,passive:true});
 document.addEventListener('pointermove',event=>{
-  if(event.pointerType!=='touch'&&!event.buttons) showTip(event.target.closest('[data-tip]'));
+  if(press?.id===event.pointerId&&Math.hypot(event.clientX-press.x,event.clientY-press.y)>9) {
+    blockClick=true;cancelPress();
+  }
+  if($shield.hidden&&event.pointerType==='mouse'&&!event.buttons&&(!touchInput||matchMedia('(any-hover:hover)').matches)) {
+    showTip(event.target.closest('[data-tip]'));
+  }
+},{capture:true,passive:true});
+document.addEventListener('pointerup',cancelPress,true);
+document.addEventListener('pointercancel',()=>{if(press) blockClick=true;cancelPress();},true);
+document.addEventListener('contextmenu',event=>{
+  if(touchInput&&touchHint(event.target)) event.preventDefault();
 });
+document.addEventListener('click',event=>{
+  if(!blockClick&&$shield.hidden) return;
+  event.stopImmediatePropagation();
+  event.preventDefault();
+  if(!blockClick&&(event.target===$shield||event.target.closest('#tip-dismiss'))) hideTip();
+},true);
 document.addEventListener('pointerout',event=>{
+  if(event.pointerType!=='mouse'||!$shield.hidden) return;
   if(tipAnchor&&(!(event.relatedTarget instanceof Node)||!tipAnchor.contains(event.relatedTarget))) hideTip();
 });
 document.addEventListener('focusin',event=>{
   const node=event.target;
-  if(node.matches('[data-tip]:focus-visible')) requestAnimationFrame(()=>{
-    if(node.isConnected&&node.matches(':focus-visible')) showTip(node,true);
+  if(node.matches('input,textarea,select')&&matchMedia('(pointer:coarse)').matches) return;
+  if(!touchInput&&node.matches('[data-tip]:focus-visible')) requestAnimationFrame(()=>{
+    if(!touchInput&&$shield.hidden&&node.isConnected&&node.matches(':focus-visible')) showTip(node,true);
   });
 });
 // A browser may deliver a pending scroll-into-view event just after focus or a new hover.
 document.addEventListener('scroll',()=>{
+  if(!$shield.hidden) return;
+  if(press) {blockClick=true;cancelPress();}
   if(!$tip.hidden||!tipAnchor?.matches(':hover,:focus-visible')) hideTip();
 },true);
-for(const type of ['wheel','pointerdown','focusout','visibilitychange','input']) document.addEventListener(type,hideTip,{capture:true,passive:true});
+for(const type of ['wheel','focusout','input']) document.addEventListener(type,()=>{
+  if($shield.hidden&&!press) hideTip();
+},{capture:true,passive:true});
+document.addEventListener('visibilitychange',hideTip);
 window.addEventListener('resize',hideTip);
 window.addEventListener('blur',hideTip);
 const METRIC_HELP={
@@ -8391,7 +8967,7 @@ const PANEL_HINTS={
   hall:['榜单与荣誉','查看本职影响榜、粉丝榜、作品评价与季度行业评选。名次不是收入。'],
   team:['艺人与团队','可直接发掘素人或和认识的艺人洽谈。双方同意才签约，职责与费用由合约决定。'],
   social:['社交与恋爱','按姓名、职业或专长查找同行。人物档案可查看看法缘由、约会、互动与改名。'],
-  room:['场地与设备','预览上海的公寓、办公场所、舞台和创作工作室。每类五档，独立切换、计费并保留设备。'],
+  room:['场地与设备','预览魔都的公寓、办公场所、舞台和创作工作室。每类五档，独立切换、计费并保留设备。'],
   clothes:['服饰与手势','试穿不扣款。已购服装、妆容、配饰和姿势可以重复更换，搭配影响项目表现。'],
   history:['事件记录','按时间倒序重看最近 100 条经历，包括工作回执、日常行动和关系变化。过往原文保留当时称呼。']
 };
@@ -8482,8 +9058,8 @@ function controlHint(cmd,aria,disabled) {
     case 'custom':return info('人物创建','进入下一页，可返回调整。外貌、性格和天赋在正式开始时确定。');
     case 'back-create':return info('返回上页','回到前一步，不会改写已保存的游戏。');
     case 'random':return info('随机外貌','只调整发型、发色、瞳色和肤色；姓名、个性与天赋不变。');
-    case 'begin':return info('开始生活','以当前姓名、外形和个性进入上海市。已存的手动档保留，原自动档会被替换。');
-    case 'audio':return info('游戏音效',`当前${sound?'已开启':'已关闭'}。切换本次打开游戏时的按钮和确认提示音，不改变进度。`);
+    case 'begin':return info('开始生活','以当前姓名、外形和个性进入魔都。已存的手动档保留，原自动档会被替换。');
+    case 'audio':return info('游戏音效',`当前${sound?'已开启':'静音'} · 音量 ${volume}%。轻点开关试听。音效在本页合成，不改变游戏结果。设置里可调音量。`);
     case 'rename':return info('改名','为当前人物重新取名，支持 1～12 个字。仅当前存档生效，不消耗时间或现金，也不会改变原有合同和人际关系。');
     case 'yes':return info('确认选择','按当前窗口列出的条件执行这项决定。需要支付的费用从共享现金扣除。');
     case 'no':return info('取消操作','关闭此确认框，保留原有状态，未提交的修改不会生效。');
@@ -8492,7 +9068,7 @@ function controlHint(cmd,aria,disabled) {
     case 'read':return info(i?`手动档 ${i}`:'自动存档','加载此时点的全部人物、资金与日程，当前自动档会被替换。',disabled?'该存档为空或无法读取，可选择其他存档或导入备份。':'');
     case 'tab':return info('切换内容',TAB_HELP[panel][i]);
     case 'legacy':return info(`继承 ${versionName(j)} 进度`,`只读复制到 ${VERSION} 自动档，不改写旧档。`+migrationNote(j));
-    case 'import':return info('导入备份',`选择 2.0、3.0、3.1、4.0、4.1、4.2、4.3 或 ${VERSION} 的 JSON 备份。确认后替换自动档，手动档不变。`);
+    case 'import':return info('导入备份',`选择 ${PREVIOUS} 或 ${VERSION} 的 JSON 备份。确认后替换自动档，手动档不变。`);
     case 'export':return info('导出 JSON','把当前游戏存为本地文件。换浏览器、移动 HTML 或清理浏览器数据前可用它保留进度。');
     case 'tune-preview':return info('预览改动','逐项查看本次修改。核对后还需确认一次才写入当前自动档，原手动档不变。');
     case 'title':return info('返回主菜单',storageIssue||'先保存本局，再确认是否离开。之后可用「继续游戏」恢复今天。');
@@ -8673,17 +9249,142 @@ function toast(text) {
   clearTimeout(toastTimer);el('toast').textContent=text;
   toastTimer=setTimeout(()=>{el('toast').textContent='';},3200);
 }
-function chime(kind=0) {
-  if(!sound) return;
-  if(!window.AudioContext) {sound=false;toast('浏览器不支持音效。');return;}
-  audio??=new AudioContext();
-  if(audio.state==='suspended') audio.resume();
-  (kind?[523.25,659.25,783.99]:[659.25]).forEach((hz,i)=>{
-    const osc=audio.createOscillator(), gain=audio.createGain(), t=audio.currentTime+i*.085;
-    osc.frequency.value=hz;osc.type='sine';osc.connect(gain);gain.connect(audio.destination);
-    gain.gain.setValueAtTime(.001,t);gain.gain.exponentialRampToValueAtTime(.06,t+.008);
-    gain.gain.exponentialRampToValueAtTime(.0001,t+.28);osc.start(t);osc.stop(t+.31);
+// Original motifs: instrument, note spacing in ms, then semitones above middle C.
+const MOTIFS={
+  enter:   ['key',53,4,11],       back:     ['key',48,7,0],
+  select:  ['wood',0,14],         prompt:   ['key',62,2,7],
+  confirm: ['bell',64,0,7,12],   start:    ['bell',80,0,4,11,16],
+  plan:    ['wood',54,0,7,14],   advance:  ['key',54,0,2,7],
+  month:   ['bell',87,-5,2,7,11,14],
+  miss:    ['soft',96,2,-5,-9],  normal:   ['key',55,2,9],
+  great:   ['bell',70,4,12,19],  burst:    ['glass',59,0,7,12,16,23,24],
+  tryout:  ['wood',67,-5,0,12],  counter:  ['key',75,7,4,9],
+  signed:  ['bell',76,-5,0,4,12],stage:    ['wood',79,-12,-5,2,7],
+  income:  ['glass',55,12,19,24],expense:  ['wood',67,12,4,-3],
+  message: ['glass',83,9,16],    warning:  ['soft',99,-2,1,-2],
+  social:  ['soft',69,7,11,14],  heart:    ['bell',94,4,9,12,16],
+  style:   ['glass',48,4,14,21], rest:     ['soft',114,7,4,0]
+};
+// Wave, decay, pitch fall and overtone give the same notes different textures.
+const VOICES={
+  wood:['triangle',.093,.62,1.5,.18],key:['sine',.158,.97,2,.13],
+  bell:['sine',.32,1,2.01,.24],glass:['sine',.25,1,2.74,.12],soft:['triangle',.28,.992,2,.07]
+};
+let volume=48,soundBus=null,audioTicket=0;
+function syncAudio() {
+  for(const node of document.querySelectorAll('button[data-do="audio"]')) {
+    node.outerHTML=node.classList.contains('switch')?soundSwitch():soundBtn();
+  }
+  if(el('volume')) {
+    el('volume').value=volume;
+    el('volume-value').textContent=volume+'%';
+    el('volume').setAttribute('aria-valuetext',volume+'%');
+  }
+}
+function quiet() {
+  ++audioTicket;
+  soundBus?.disconnect();
+  soundBus=null;
+}
+function audioOff(error) {
+  sound=false;
+  quiet();
+  syncAudio();
+  toast(`音效暂不可用（${error.name}），可继续游戏或轻点开关重试。`);
+}
+function setVolume(value) {
+  volume=value;
+  if(!volume) {sound=false;quiet();}
+  if(soundBus) soundBus.gain.value=volume/100;
+  syncAudio();
+}
+function playMotif(name) {
+  const [voice,spacing,...notes]=MOTIFS[name];
+  const [wave,decay,slide,partial,mix]=VOICES[voice];
+  soundBus=audio.createGain();
+  soundBus.gain.value=volume/100;
+  soundBus.connect(audio.destination);
+  const start=audio.currentTime+.005;
+  notes.forEach((note,i)=>{
+    const at=start+i*spacing/1000,hz=261.63*2**(note/12);
+    for(const [ratio,level,length] of [[1,.103,decay],[partial,.103*mix,decay*.56]]) {
+      const osc=audio.createOscillator(),env=audio.createGain();
+      osc.type=ratio===1?wave:'sine';
+      osc.frequency.setValueAtTime(hz*ratio,at);
+      osc.frequency.exponentialRampToValueAtTime(hz*ratio*slide,at+length);
+      env.gain.setValueAtTime(0,at);
+      env.gain.linearRampToValueAtTime(level,at+(voice==='soft'?.016:.005));
+      env.gain.exponentialRampToValueAtTime(.0001,at+length);
+      osc.connect(env);env.connect(soundBus);
+      osc.start(at);osc.stop(at+length+.01);
+    }
   });
+}
+function cue(name) {
+  if(!sound||!volume||document.hidden||!name) return;
+  quiet();
+  const ticket=audioTicket;
+  try {
+    const Context=window.AudioContext||window.webkitAudioContext;
+    if(!Context) throw new DOMException('Web Audio','NotSupportedError');
+    if(!audio||audio.state==='closed') audio=new Context();
+    if(audio.state==='running') playMotif(name);
+    else {
+      const started=performance.now();
+      audio.resume().then(()=>{
+        if(ticket===audioTicket&&sound&&!document.hidden&&performance.now()-started<650) playMotif(name);
+      }).catch(error=>{if(ticket===audioTicket) audioOff(error);});
+    }
+  } catch(error) {audioOff(error);}
+}
+function suspendAudio() {
+  quiet();
+  if(audio?.state==='running') audio.suspend().catch(audioOff);
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden) suspendAudio();});
+window.addEventListener('pagehide',suspendAudio);
+function feedbackCue(command,previous) {
+  const [cmd,arg]=command.split(':'),g=game;
+  if(cmd==='audio') return 'confirm';
+  if(pending) return pending!==previous.pending?'prompt':'warning';
+  if(g!==previous.game) return g?previous.panel==='tuning'?'confirm':'start':'back';
+  if(g) {
+    const event=g.events[0]!==previous.event?g.events[0]:null;
+    if(event?.type==='report') return 'month';
+    if(event?.type==='award') return event.won?'burst':'message';
+    if(event&&['warning','injury','departure'].includes(event.type)) return 'warning';
+    if(event?.type==='love') return 'heart';
+    if(g.turn>previous.turn+1) return event?'message':'advance';
+    if(cmd==='answer'&&arg==='0'&&['offer','renew','agency'].includes(previous.event?.type)&&!g.events.includes(previous.event)) return 'signed';
+    const decision=g.decisions[0]!==previous.decision?g.decisions[0]?.result:null;
+    if(decision==='签约') return 'signed';
+    const last=g.history[0]!==previous.note?g.history[0]?.action:null;
+    const action=last?.key==='casting'?last:g.turn>previous.turn?g.calendarLog[0]?.action:null;
+    if(action?.verdict==='失利'||decision==='落选') return 'miss';
+    if(action?.verdict==='爆发') return 'burst';
+    if(action?.verdict==='还价') return 'counter';
+    if(event&&event.type!=='wrap') return 'message';
+    if(action?.verdict==='出色') return 'great';
+    if(['apply','audition','bid','deal','casting'].includes(action?.key)) return 'tryout';
+    if(action?.category===4||cmd==='follow') return 'social';
+    if(cmd==='instant'&&['wear','furnish','theme'].includes(arg)&&g.history[0]!==previous.note) return 'style';
+    if(g.cash!==previous.cash) return g.cash>previous.cash?'income':'expense';
+    if(action?.category===5) return 'rest';
+    if(action) return 'normal';
+    if(panel==='live'&&previous.panel!=='live') return 'stage';
+  }
+  if(['close','no','people-back','back-create','ability-back','board-list'].includes(cmd)) return 'back';
+  if(['auto','run-month'].includes(cmd)) return 'message';
+  if(['fill-month','plan','plan-contact','choose-slot'].includes(cmd)||cmd==='go'&&arg==='calendar') return 'plan';
+  if(['write','yes','answer','export','begin'].includes(cmd)) return 'confirm';
+  return panel!==previous.panel||cmd==='new'||cmd==='custom'?'enter':'select';
+}
+// One gesture yields one cue, even if its callback simulates an entire month.
+function interact(command) {
+  const previous={game,panel,pending,turn:game?.turn,cash:game?.cash,note:game?.history[0],
+    event:game?.events[0],decision:game?.decisions[0]};
+  commandHandler(command);
+  if(sound) cue(feedbackCue(command,previous));
 }
 function dialogPrompt(title,body,apply,confirm='确定') {
   hideTip();
@@ -8832,6 +9533,7 @@ function dust() {
 }
 const SETTINGS='设置与存档管理';
 const soundBtn=()=>circle('audio',sound?'audio':'mute',sound?'关闭音效':'开启音效');
+const soundSwitch=()=>btn('audio',icon(sound?'audio':'mute')+'游戏音效 · '+(sound?'开':'关'),'switch'+(sound?' on':''),false,'',sound);
 function titleScreen() {
   const auto=readSlot(0), valid=!!auto?.game;
   const legacy=!valid&&LEGACY_VERSIONS.find(v=>readSlot(0,v)?.game);
@@ -8850,7 +9552,7 @@ function titleScreen() {
           ${star(455,83,41,'#fffbea',13)}${star(455,83,33,'#ffb04e',13)}${twinkle(454,75,16)}${star(68,193,19,'#ff916b',-17)}
           ${twinkle(109,88,21,'#fffdfa')}${twinkle(482,177,17,'#fffdfa')}${twinkle(176,60,8,'#fc9566')}`,'','xMidYMid meet')}
         <div class="wordmark">STAR WISH</div><h1>明星<em>志愿</em></h1>
-        <div class="subtitle">上海演艺物语</div>
+        <div class="subtitle">魔都演艺物语</div>
       </div>
       <div class="title-menu">
         ${valid?btn('resume',icon('play')+'继续游戏'+icon('arrow'),'primary'):legacy?btn(`legacy:0:${legacy}`,icon('folder')+`继承 ${versionName(legacy)}`+icon('arrow'),'primary'):''}
@@ -8858,7 +9560,7 @@ function titleScreen() {
         ${btn('go:save',icon('folder')+'读取存档'+icon('arrow'),'light')}
       </div>
     </main>
-    <footer class="credits"><span>上海市　·　第四季　/　岁月与星光</span><span>${icon('diamond')} 本地离线版　${VERSION}</span></footer>`;
+    <footer class="credits"><span>魔都　·　第四季　/　岁月与星光</span><span>${icon('diamond')} 本地离线版　${VERSION}</span></footer>`;
 }
 function resetDraft(role=0) {
   draft={role,name:DEFAULT_NAMES[role],art:{...HEROES[role],pose:0},step:0,trait:0,talent:0,path:0,innate:0};
@@ -8937,7 +9639,7 @@ function creator() {
         ${tag(GIFTS[f.talents[d.talent][3]][0],'',personalHelp('潜能',GIFTS[f.talents[d.talent][3]]))}</div>`:''}</div>
     </div>
     <div class="create-panel glass">
-      <div class="row spread"><div><div class="kicker">CHAPTER 00 · 上海市</div><h2>${choosing?(d.role?'选择你的业务方向':'选择你的第一条星途'):custom?'制作你的角色名片':'你想成为谁？'}</h2></div>${tag(`0${d.step+1} / 03`,'rose')}</div>
+      <div class="row spread"><div><div class="kicker">CHAPTER 00 · 魔都</div><h2>${choosing?(d.role?'选择你的业务方向':'选择你的第一条星途'):custom?'制作你的角色名片':'你想成为谁？'}</h2></div>${tag(`0${d.step+1} / 03`,'rose')}</div>
       <div class="scroll stack">
         ${choosing?(d.role?businessTiles(d.role,d.path):pathTiles(d.path)):custom?appearance:lines(CAREERS,(role,i)=>btn(`role:${i}`,`<span class="icon-block">${icon(role.icon)}</span><div class="fill"><h3>${role.name}</h3><p>${role.intro}</p></div>${icon(i===d.role?'check':'arrow')}`,`role-option${i===d.role?' picked':''}`))}
         ${choosing?notice(d.role?'这是本人专长，不限定艺人方向。可随时转向，已申请的项目仍按原方向处理。':'这是你最初的兴趣方向。主修和兼修可以随时调整，工作由你自由选择。','calm'):custom?'<small>主角 22 岁。人物均为虚构成年人，谐音艺名仅为记忆线索，形象、经历与关系不代表真人。</small>':notice('22 岁出发 · 每月 30 天，每天一项活动。可按月排期，也可以随时改主意。','calm')}
@@ -9027,16 +9729,21 @@ function pathDetailsForSkills(base) {
 function vitals(g) {
   const load=workload(g);
   return `<div class="stats vitals">
-    <div class="stat" ${hintAttrs(metricInfo('体力'))}><small>${icon('bolt')}体力</small>${meter(g.energy,'#16a59f','#72d7b7')}<b>${g.energy}</b></div>
-    <div class="stat" ${hintAttrs(metricInfo('心理'))}><small>${icon('heart')}心理</small>${meter(g.mind,'#f0587e','#ffad86')}<b>${g.mind}</b></div>
+    ${btn('go:effects',`<small>${icon('bolt')}体力</small>${meter(g.energy,'#16a59f','#72d7b7')}<b>${g.energy}</b>`,'stat',false,metricInfo('体力'))}
+    ${btn('go:effects',`<small>${icon('heart')}心理</small>${meter(g.mind,'#f0587e','#ffad86')}<b>${g.mind}</b>`,'stat',false,metricInfo('心理'))}
     ${btn('go:effects',`<small>${icon('case')}负荷</small>${meter(load,'#dd902d','#e35062')}<b>${load}</b>`,'stat load-control'+(load>=60?' busy':''),false,info('负荷 · 点击分担工作',METRIC_HELP.负荷))}
   </div>`;
 }
 const WORK_NAMES=['通告大厅','制片竞标','通告撮合'];
 const teamName=g=>g.role===1?'旗下艺人':'代理艺人';
 const colorIcon=(i,color)=>`<span style="--tone:${color};color:${color}">${icon(i)}</span>`;
-function resource(cmd,i,name,n,color) {
-  return btn(cmd,`${colorIcon(i,color)}<small>${name}</small>${n}`,'resource',false,info(`${name} · ${n}`,METRIC_HELP[name]));
+function resource(cmd,i,name,n,color,value) {
+  let number=n;
+  if(value!==undefined&&n.length>8) {
+    const compact=Math.abs(value)>=1e8?`${Number((value/1e8).toFixed(1))}亿`:shortNum(value);
+    number=`<span class="regular">${n}</span><span class="pocket">${name==='现金'?'¥':''}${compact}</span>`;
+  }
+  return btn(cmd,`${colorIcon(i,color)}<small>${name}</small>${number}`,'resource',false,info(`${name} · ${n}`,METRIC_HELP[name]));
 }
 function command(cmd,i,label,color,tint,cls='') {
   return btn(cmd,`<span class="icon-block" style="--tone:${color};--tint:${tint}">${icon(i)}</span>${label}${icon('arrow')}`,'command '+cls);
@@ -9113,7 +9820,7 @@ function effectsPanel(g) {
     ${btn('go:history','查看事件记录','dark')}</div>`,'slim');
 }
 function home(g) {
-  const r=career(g), phase=scenePhase(g), job=nextJob(g);
+  const r=career(g), job=nextJob(g);
   const follow=followUps(g),actionable=follow.filter(row=>!row.lock);
   const single=follow.length===1?follow[0]:actionable.length===1&&!follow.some(row=>row.lock&&row.today)?actionable[0]:null;
   const quick=job&&!follow.length&&!g.crisis&&!g.low&&!fatigueReason(g,job)&&
@@ -9127,18 +9834,19 @@ function home(g) {
   const last=g.history.find(item=>g.last.startsWith(item.text));
   const recent=last?.delta?.length?last:g.history.find(item=>item.at===g.turn-1&&item.delta?.length&&item.text.startsWith('【'));
   const dock=[
-    ['go:room','home','场地设备','#aa7044'],['go:clothes','shirt','服饰手势','#c85680'],
-    ['go:bank','purse','财务中心'+(deposit?`<span class="deposit">到账 +¥${shortNum(deposit)}</span>`:''),'#218d84'],
-    ['go:hall','cup','榜单荣誉','#c08129'],['go:profile','book','成长手账','#6456ae'],['go:history','history','事件记录','#5265a2']
+    ['go:room','home','场地设备','场地','#aa7044'],['go:clothes','shirt','服饰手势','换装','#c85680'],
+    ['go:bank','purse','财务中心','财务','#218d84',deposit?`<span class="deposit">到账 +¥${shortNum(deposit)}</span>`:''],
+    ['go:hall','cup','榜单荣誉','榜单','#c08129'],['go:profile','book','成长手账','手账','#6456ae'],['go:history','history','事件记录','记录','#5265a2']
   ];
-  return `<div class="artboard home">${setting(g,g.room)}<div class="wash"></div>
-    ${actorPortrait(g,-1)}${dust()}</div>
+  const alert=g.injury?'伤病':g.crisis?'危机':g.low?'低谷':g.backlog.length?'返工 '+g.backlog.length:workload(g)>=60?'高负荷':g.risk>=70?'舆情风险':'';
+  return `<main class="playfield"><div class="artboard home">${setting(g,g.room)}<div class="wash"></div>
+    <div class="portrait-slot">${actorPortrait(g,-1)}</div>${dust()}</div>
     ${storageIssue?`<div class="disk-alert">${storageIssue}</div>`:''}
     <header class="topbar">
       ${btn('go:calendar',`${icon('calendar')}<b>${dateName(g.turn)}</b><span>周${DAYS[g.turn%WEEK]} · ${ageOf(g)} 岁</span>`,'date',false,info('月度日程 · 每天一项',`各身份共用一张月历。${ageText(g)}`))}
       <div class="fill"></div><div class="resources">
-        ${resource('go:bank','coin','现金',money(g.cash),'#c5832e')}
-        ${resource('go:media','users','粉丝',shortNum(g.fans),'#545cc0')}
+        ${resource('go:bank','coin','现金',money(g.cash),'#c5832e',g.cash)}
+        ${resource('go:media','users','粉丝',shortNum(g.fans),'#545cc0',g.fans)}
         ${resource('go:profile','diamond','口碑',g.rep,'#138880')}
         ${resource('go:media','fire','热度',g.heat,'#ec5366')}
       </div>
@@ -9155,6 +9863,7 @@ function home(g) {
           <span ${hintAttrs(metricInfo('舆情风险'))}>舆情风险 <b>${g.risk}</b></span></div>
         </div>
         <div class="echo-area">
+          ${btn('go:effects',`${alert||'状态'+(g.echoes.length?' · '+g.echoes.length:'')}${icon('arrow')}`,'pocket pocket-state'+(alert?' urgent':''))}
           <div class="row spread"><b>当前状态</b>${btn('go:effects',`负荷明细${g.backlog.length?' · 返工 '+g.backlog.length:''} `+icon('arrow'),'link')}</div>
           ${echoCards(g)}
         </div>
@@ -9175,7 +9884,9 @@ function home(g) {
     </nav>
     ${btn('go:history',`<span class="speaker">${speaker}</span>${changeStrip(g,recent?.delta,recent!==last)}<p class="flow">${linkedText(g,g.last.split('\n')[0],last?.refs)}</p>${icon('arrow')}`,'dialogue',false,
       info(`${placeName(g,g.room)} · 事件记录`,`${g.last.startsWith('【')?g.last:WORLD_NOTE}\n点击重看近期经历、掷点和工作回执。`))}
-    <nav class="dock" aria-label="生活与档案">${lines(dock,([cmd,i,title,color])=>btn(cmd,colorIcon(i,color)+title,''))}</nav>`;
+    <nav class="dock" aria-label="生活与档案">${lines(dock,([cmd,i,title,short,color,badge=''])=>btn(cmd,
+      `${colorIcon(i,color)}<span class="regular">${title}</span><span class="pocket">${short}</span>${badge}`,''))}</nav>
+    </main>`;
 }
 function render(forecast) {
   $app.innerHTML=game?game.ended?`<div class="artboard">${background('stage')}</div>`:home(game):draft?creator():titleScreen();
@@ -9186,7 +9897,7 @@ function loadGame(g) {
   game=g;draft=null;panel='';ui={};calendarOrigin=null;
   const forecast=rollCalendar(g);
   if(g.inPlanner&&!g.ended) restoreCalendar(g);
-  store(0,g);chime(1);render(forecast);
+  store(0,g);render(forecast);
 }
 // Keep the calendar beneath every dialogue, including follow-up scenes and multi-step casting.
 function restoreCalendar(g,tab) {
@@ -9198,6 +9909,7 @@ function restoreCalendar(g,tab) {
   panel='calendar';
   ui=origin.views.get(m)??{};
   ui.tab=m-month(g);
+  if(advanced) {ui.section='week';ui.scroll=0;}
   if(!ui.dirty) editCalendar(g);
   else ui.focus.spent=monthPlan(g,(m-1)*MONTH)?.spent??0;
   const selected=covers(g,ui.planAt);
@@ -9230,7 +9942,7 @@ function accept(res,keep=false) {
 }
 function sheet(title,ic,html,cls='',back='',eyebrow='STAR WISH',nav='') {
   if(ui.from&&!back) back='people-back';
-  return `<div class="curtain"><section class="sheet ${cls}" role="dialog" aria-label="${title}" aria-modal="true">
+  return `<div class="curtain"><section class="sheet ${cls}" data-page="${panel}" role="dialog" aria-label="${title}" aria-modal="true">
     <header class="sheet-head">
       ${back?circle(back,'back','返回上页'):`<span class="icon-block">${icon(ic)}</span>`}
       <div class="fill"><div class="kicker">${eyebrow}</div><h2>${title}</h2></div>
@@ -9249,7 +9961,7 @@ function recentAction(g,at) {
     ${changeStrip(g,r.delta)}</div>`;
 }
 function tabSheet(title,ic,names,body,cls='',tools='',eyebrow) {
-  const nav=`<div class="sheet-nav"><div class="tabs${names.length>6?' many':''}" style="--tabs:${names.length}" role="group" aria-label="${title}分区">
+  const nav=`<div class="sheet-nav"><div class="tabs${names.length>6?' many':''}" data-count="${names.length}" style="--tabs:${names.length}" role="group" aria-label="${title}分区">
     ${lines(names,(name,i)=>pick(`tab:${i}`,name,i===ui.tab,false,info(name,TAB_HELP[panel][i])))}
   </div>${tools}</div>`;
   return sheet(title,ic,body,`tabbed ${cls}`,'',eyebrow,nav);
@@ -9306,7 +10018,7 @@ function trainingPanel(g) {
     ${g.low?activity('return','复出见面会 · 解除低谷',18,0,0,'primary'):''}
     ${g.role?(team(g).length?`<div class="chips">${lines(team(g),c=>btn('ability:'+c.id,personLink(g,c.id,'')+'培养 '+esc(nameOf(g,c.id)),'btn'))}</div>`:''):btn('ability:-1',icon('sparkle')+' 共通能力训练 · '+skillLine(g,g.path),'dark')}
     <div class="row spread wrap"><h3>${g.role?'管理专长':'专业技巧'}</h3><span class="subtle">每项消耗 1 天 · 体力 ${stress(g,13)} · ${money(cost)}</span></div>
-    ${lines(g.stats,(val,i)=>`<div class="block row">
+    ${lines(g.stats,(val,i)=>`<div class="block row lesson-line">
       <div style="width:27%"><b>${f.lessons[i]}</b></div>
       <div class="fill"><div class="stat" ${hintAttrs(metricInfo(f.stats[i]))}><small>${f.stats[i]}</small>${meter(val)}<b>${val}</b></div></div>
       ${activity('practice','自习',9,i,0,'btn',val>=42?'自习上限 42':'')}
@@ -9322,7 +10034,7 @@ function trainingPanel(g) {
       <small>急单补贴高，但损耗身心、团队信任和推荐。危机 +16，达到 60 警告，七天内未降至 40 以下将离行。</small>
       ${btn('rush',`${RUSH_NAMES[g.role]} · ${money(Math.round(f.gig*(g.injury?1.3:2.25)))}`,'btn negative',!!actionLock(g,18))}
     </div>
-    <small>按钮百分比是成功率，含爆发。悬停或键盘聚焦查看各项的原因和变化范围。自习免费，上限 42。付费专业课在能力 40、70 后放缓。临工收入保底。</small>
+    <small>按钮百分比是成功率，含爆发。长按、悬停或键盘聚焦查看原因和变化范围。自习免费，上限 42。付费专业课在能力 40、70 后放缓。临工收入保底。</small>
   </div>`,'slim');
 }
 const AUTO=['均衡生活','兼职攒钱','基本功','经营星网','单项专练','通告备战','身心恢复'];
@@ -9782,7 +10494,7 @@ function calendarCell(g,t,row,preview) {
       asRole(g,a.owner,()=>routineInfo(g,a).body)):controlHint(action,'',false);
   const kind=category<0?'':`<span class="day-kind" style="--kind:${ACTIVITY_COLORS[category]}">${meeting?'攻略':ACTIVITY_GROUPS[category]}
     ${meeting?`<small>${meetingCost(record?meeting.fee:socialFee(a.key,a.extra))}</small>`:''}</span>`;
-  return btn(action,`<span class="day-num">${t%MONTH+1}<small>${badge}</small></span>${kind}${contact?personLink(g,contactId):''}<b>${record?esc(text):linkedText(g,text,log?.refs)}</b>`,
+  return btn(action,`<span class="day-num">${t%MONTH+1}<small class="pocket">周${DAYS[t%WEEK]}</small><small>${badge}</small></span>${kind}${contact?personLink(g,contactId):''}<b>${record?esc(text):linkedText(g,text,log?.refs)}</b>`,
     `appointment ${state}${preview&&a?.flex?' preview':''}${contact?' contact':''}${t===g.turn?' current':''}${ui.planAt===t?' editing':''}`,past,help);
 }
 function editCalendar(g) {
@@ -9820,6 +10532,11 @@ function budgetInput(input) {
     $layer.querySelector('.calendar-commit').outerHTML=calendarActions(game,todayEntry(game)?.pause,issue,followPause(followUps(game)));
   }
   clearTimeout(budgetTimer);
+  if(compactPlanner.matches) {
+    el('budget-note').textContent=issue||`余 ${money(p.limit-p.spent)} · 切换视图查看预览`;
+    $layer.querySelector('.plan-status').textContent=' · 未保存';
+    return;
+  }
   budgetTimer=setTimeout(()=>{
     if(panel!=='calendar'||ui.focus!==p||!input.isConnected||pending) return;
     const focused=document.activeElement===input,start=input.selectionStart,end=input.selectionEnd;
@@ -9970,7 +10687,7 @@ function calendarTools(g,start) {
     <div class="month-art">${background('bay',1)}${actorPortrait(g,-1)}
       <div class="kicker">STUDIO　/　${ROLE_SHORT[p.owner]}</div><strong>${strategyName(g,p)} · ${PLAN_GOALS[p.goal]}</strong>
       <small>${ui.dirty?'预览中 · 未保存':saved?.active?'按日滚动 · 已启用':'预览 · 等你启用'}</small></div>
-    <div class="row spread"><b>${ui.tab?'下月策略':'本月策略'} · ${ROLE_SHORT[p.owner]}${ui.dirty?' · 预览':''}</b>${btn('clear-month','停止全部自动','link',!saved?.active)}</div>
+    <div class="row spread"><b>${ui.tab?'下月策略':'本月策略'} · ${ROLE_SHORT[p.owner]}<span class="plan-status"> · ${ui.dirty?'未保存':saved?.active?'已启用':'未启用'}</span></b>${btn('clear-month','停止全部自动','link',!saved?.active)}</div>
     ${source&&!ui.dirty&&!saved?`<div class="plan-copy">
       ${btn('copy-plan',ui.tab?'沿用本月策略':'沿用上月策略','link',false,
         info('只复制偏好',`${ROLE_SHORT[source.owner]} · ${AUTO[source.mode]}。复制方向、态度、目标和互动偏好供预览。月预算归零，不动手排与合约，保存或执行后才生效。`))}
@@ -10013,8 +10730,15 @@ function weekOutlook(g,rows) {
       const person=socialEntry(a)?`${nameOf(g,a.arg)} · ${meetingCost(socialFee(a.key,a.extra))} · `:'';
       const reason=!a?'未启用自动安排':a.pause||a.reason||(work?`已签《${a.title}》`:'保留手排');
       const tone=after?.energy<30?'#b23b54':a?ACTIVITY_COLORS[slotCategory(a)]:'#777';
-      return `<div class="forecast-day" style="--kind:${tone};--energy:${after?.energy??0}%" ${hintAttrs(info(`${dateName(at)} · ${person}${name}`,`${reason}\n${projectionText(r)}`))}>
-        <strong>${at%MONTH+1}日　${after?.energy??'—'}</strong><i></i><span>${esc(work?at===a.at?'收工':setLightDay(a,at)?'轻场':workVerb(a):name)}</span></div>`;
+      const help=info(`${dateName(at)} · ${person}${name}`,`${reason}\n${projectionText(r)}`);
+      const day=btn(work?'detail:'+a.at:'choose-slot:'+at,`
+        <span class="week-date"><b>${at%MONTH+1}日</b><small>周${DAYS[at%WEEK]}</small></span>
+        <span class="fill"><b>${work?`《${esc(a.title)}》` :socialEntry(a)?personLink(g,a.arg):''}${esc(name)}</b>
+        <small>${work?'已签约':a?.meeting?'攻略':a?.flex?'自动':a?'手排':'可手排'}${socialEntry(a)?' · '+meetingCost(socialFee(a.key,a.extra)):''}
+        ${a?.pause?' · 待本人处理':a&&!work?' · '+ACTIVITY_GROUPS[slotCategory(a)]:''}</small></span>
+        <strong>${after?.energy??'—'} ${icon('bolt')}</strong>`,'week-slot',false,help);
+      return `<div class="forecast-day" style="--kind:${tone};--energy:${after?.energy??0}%" ${hintAttrs(help)}>
+        <strong>${at%MONTH+1}日　${after?.energy??'—'}</strong><i></i><span>${esc(work?at===a.at?'收工':setLightDay(a,at)?'轻场':workVerb(a):name)}</span>${day}</div>`;
     })}</div></div>`;
 }
 function opportunityCard(g,p,r) {
@@ -10072,7 +10796,15 @@ function calendarPanel(g,forecast) {
   const conflict=now?.kind==='routine'?(!ui.tab&&now.flex&&planProblem(g,p))||asRole(g,now.owner,()=>routineLock(g,now,true)):'';
   const work=g.agenda.filter(a=>a.kind!=='routine').sort((a,b)=>a.at-b.at);
   const payments=pendingOrders(g).filter(o=>orderDue(o)>=start&&orderDue(o)<start+MONTH).sort((a,b)=>orderDue(a)-orderDue(b));
-  const period=`<b>${monthName(Math.floor(start/MONTH)+1)} · 30 天</b>${calendarActions(g,now?.pause,problem,due)}`;
+  const inside=now&&now.kind!=='routine';
+  const editing=ui.planAt>=start&&ui.planAt<start+MONTH;
+  const section=editing?'edit':ui.section??(ui.tab?'month':'week');
+  const sections=[['week',!ui.tab&&(due||now?.pause||inside)?'今日待办':'滚动七天'],['month','整月手排'],['focus','策略与攻略']];
+  const period=`<b>${monthName(Math.floor(start/MONTH)+1)} · 30 天</b>${calendarActions(g,now?.pause,problem,due)}
+    <div class="planner-switch" role="group" aria-label="日程视图">
+      ${lines(sections,([id,label])=>pick('plan-view:'+id,label,section===id,false,
+        info(label,({week:'查看近期安排和预计体力。点击某天可调整安排或查看合约。',month:'查看本月全部日期，长按查看说明，轻点编辑。',focus:'设置自动排程偏好和攻略人物。切换视图会保留草稿。'})[id])))}
+    </div>`;
   const today=!ui.tab?days[0]:null;
   const last=g.calendarLog[0],previous=last?.action;
   const latest=previous?`${dateName(last.at)} · ${previous.title} · ${previous.verdict}`:'';
@@ -10081,12 +10813,11 @@ function calendarPanel(g,forecast) {
   const resources=p.owner&&!team(g,p.owner).length?'暂无签约艺人，组讯可先浏览。':
     !p.owner&&direction===0&&!g.profile?'影视投递需要定妆资料，组讯中可自选拍摄。':
     !p.owner&&direction===1&&!g.demo?'歌唱投递需要小样，组讯中可自选录制。':'';
-  const inside=now&&now.kind!=='routine';
   const awaitingHeart=now?.pause&&!now.review&&!due&&!problem&&p.social;
   const heading=awaitingHeart?`${personLink(g,p.target)} · 等待本人决定`:now?.pause?'等待本人决定':
     socialEntry(now)?`与 ${personLink(g,now.arg)} ${esc(now.name)} · ${meetingCost(socialFee(now.key,now.extra))}`:
     now?ownerLabel(g,now)+esc(agendaName(now)):'自由安排';
-  return tabSheet('月度日程','calendar',['本月','下月'],`<div class="stack tight">
+  return tabSheet('月度日程','calendar',['本月','下月'],`<div class="stack tight planner" data-section="${section}">
     ${g.crisis?notice(`离行预警 · 目前危机 ${g.pressure}，${slotName(g.crisis.deadline)} 前未降至 40 以下将离开行业。`,'alert'):''}
     ${ui.tab?notice(`提前查看 ${monthName(p.month)} · ${days.length?'按已知档期与目前状态试排，不预支经费。':'到滚动窗口后自动补排。'} 两个月的策略和预算各自保存。`,'calm'):
     `<div class="block tinted plan-today row wrap spread">
@@ -10109,14 +10840,14 @@ function calendarPanel(g,forecast) {
       ${previous?.meeting?personLink(g,previous.id):''}${previous?`<b ${hintAttrs(info(latest,last.summary))}>${esc(latest)}</b>　`:resources||'按日重排 · 只有手排与签约工作锁定档期。'}
       ${esc(recap)}</div>${btn('plan-market','今日组讯','link',false,info(`以${ROLE_SHORT[p.owner]}身份查看${strategyName(g,p)}`,resources||'浏览本月方向的工作机会。不会自动提交资料或调整主业。'))}${btn('go:history','事件记录','link')}</div>`:''}
     ${ui.tab?'':releaseDigest(g)}
-    <div class="month-desk"><div class="stack tight">${meetingStrip(g,p,days)}<div class="month-grid">
+    <div class="month-desk"><div class="stack tight month-pages">${meetingStrip(g,p,days)}<div class="month-grid">
       ${lines(DAYS,(d,i)=>`<b class="weekday ${i>=5?'weekend':''}">周${d}</b>`)}
       ${seq(start%WEEK,()=>'<span></span>')}${seq(MONTH,i=>calendarCell(g,start+i,days.find(r=>r.at===start+i),preview))}
-    </div><div class="row wrap spread">
+    </div><div class="row wrap spread month-key">
       <div class="calendar-key"><span style="--tone:#eb7191">今天</span><span style="--tone:#655bad">手排</span><span style="--tone:#c1bcee">自动</span><span style="--tone:#47aa99">合同</span>${p.social?'<span class="meet-key" style="--tone:#cf4777">攻略</span>':''}</div>
       ${ui.tab||due?'':`<div class="row">${btn('auto:1','推进 1 天')}${btn('auto:'+Math.min(7,MONTH-g.turn%MONTH),'推进至多 7 天')}</div>`}
     </div>
-      ${days.length?weekOutlook(g,weekRows):''}
+      ${days.length?weekOutlook(g,weekRows):'<div class="plan-reading small">当前七天窗口尚未进入这个月，可先查看整月档期或调整策略。</div>'}
       <div class="plan-insight"><b>${strategyText(g,p)} · ${AUTO[p.mode]}</b><br><span>${FOCUS_HELP[p.mode]}</span>
         ${sample?.reason?`<span>${sample.at%MONTH+1} 日 · ${esc(sample.reason)}${sample.pause?'':' → '+esc(sample.name)}</span>`:''}
         ${p.social?`<span>每 7 天最多穿插 ${p.frequency} 次，所选月份窗口内预计 ${money(expected)}。手排优先，跨月不重置频次。</span>`:''}
@@ -10459,6 +11190,7 @@ function castingBoard(g) {
         ${!g.role&&music?btn('tour',icon('mic')+' 筹办演唱会 · 票房测算','dark'):''}
       </div>
       <div class="stack book-card">
+        ${btn('board-list',icon('back')+' 回到机会列表','link compact-link',false,info('回到列表','保留所选方案，继续比较其他机会。'))}
         ${businessNote(g,j)}
         ${t<2?dossier(g,id,music):`<div class="small-board row spread wrap">
           <div class="fill"><b>${personLink(g,id)} · ${PATHS[t].ranks[pathRank(c,t)]}</b><div class="small">${fieldHistory(c,t)}</div></div>
@@ -10595,7 +11327,7 @@ function jobsPanel(g) {
     btn('go:business','本人 · '+directionName(g.role,g.businessPath)+icon('arrow'),'dark');
   return tabSheet(WORK_NAMES[g.role],career(g).icon,sections,`<div class="stack job-content">
     ${ui.tab<2&&!g.role&&g.secondary.length?`<div class="chips">${lines([g.path,...g.secondary],t=>pick('browse:'+t,(t===g.path?'主修 · ':'兼修 · ')+PATHS[t].name,ui.field===t))}</div>`:''}
-    ${ui.tab<2?scheduleWarning(g):''}${body}</div>`,'large',tools,'CASTING　/　上海组讯');
+    ${ui.tab<2?scheduleWarning(g):''}${body}</div>`,'large',tools,'CASTING　/　魔都组讯');
 }
 function casePanel(g) {
   const a=g.cases.find(x=>x.code===ui.code), c=performer(g,a.id), boss=g.role===1, step=a.step;
@@ -10759,7 +11491,7 @@ function humanCard(g,c,showTags=true) {
   const player=g===c;
   const load=workload(g,c);
   return `<div class="block stack tight">
-    <div class="row spread wrap"><b>${player?'个性与近况':'身心与特质'}</b><small>悬停或聚焦标签查看影响</small></div>
+    <div class="row spread wrap"><b>${player?'个性与近况':'身心与特质'}</b><small>长按、悬停或聚焦标签查看影响</small></div>
     ${showTags?persona(g,c):''}
     <div class="small subtle" ${hintAttrs(info('年龄与经验',ageText(g,c)))}>年龄 ${ageOf(g,c)} 岁　每日恢复修正 ${signed(ageFactors(g,c).recovery)}　经验判断 +${ageFactors(g,c).experience}</div>
     <div class="body-facts">${lines([['体力',c.energy],['心理',c.mind],['负荷',load]],([name,n])=>
@@ -10818,7 +11550,7 @@ function socialDesk(g,c) {
       ${select(1,'media','公开互动','在星网上应援或合作，兼顾曝光、信任与舆情风险。切换不消耗行动。')}
     </div>
     <div class="row wrap spread social-mode-note"><b>${relationship(g,c)} · 好感 ${c.aff}　看法 ${signed(opinion(g,c.id))}</b>
-      <span>每次 1 天 · 成功率含爆发，悬停看后果</span></div>
+      <span>每次 1 天 · 成功率含爆发，长按或悬停看后果</span></div>
     <div class="social-grid">${lines(keys,key=>socialChoice(g,c,key))}</div>
     ${publicMode?`<small>当前舆情风险 ${g.risk} · 公开合作受双方状态影响。活动结果会留在星网和事件记录里。</small>`:`
       <div class="row wrap spread"><b>相约与恋爱</b><small>成功约会 ${c.dates} 次 · 偏爱${OUTINGS[actorData(c.id).fav]}</small></div>
@@ -10863,6 +11595,7 @@ function personPanel(g) {
     ${ui.arrival?`<div class="block">${receiptCard(ui.arrival)}</div>`:''}
     <div class="split left-small bio-view">
       <div class="stack sticky">${feature(n.art,n.name,`${ageOf(g,c)} 岁 · ${profession(c)} · ${shortNum(c.fans)} 粉丝`,'bay',n.id%3,c.id)}
+        ${btn('see-social',icon('heart')+' 私下时光与公开互动 '+icon('arrow'),'btn compact-link',false,info('查看互动','跳至交流选项，不消耗时间。'))}
         <div class="row spread wrap">${tag(industryStatus(c),activeArtist(c)?'aqua':'health',info('行业状态',pauseReason(g,c)||'可以正常公开活动，合作仍需档期及双方意愿。'))}
         <small>${c.id>=CORE_COUNT?dateName(c.since)+' 出道':'档案编号 '+(c.id+1)}</small></div>
         ${!activeArtist(c)?notice(esc(pauseReason(g,c))+'。不影响已签约工作的保底结算。','alert'):''}
@@ -10920,7 +11653,7 @@ const NEWS_GROUPS=[
 function newsDesk(g) {
   const group=ui.news||0,items=g.sceneNews.filter(n=>!group||NEWS_GROUPS[group].includes(n.kind));
   return `<div class="stack">
-    <div class="row wrap spread"><div><div class="kicker">INDUSTRY　/　上海纪事</div><h3>同行的近况</h3></div>
+    <div class="row wrap spread"><div><div class="kicker">INDUSTRY　/　魔都纪事</div><h3>同行的近况</h3></div>
       ${btn('go:social:7','认识出道新人 '+icon('arrow'),'dark')}</div>
     <div class="chips equal-options">${lines(NEWS_GROUPS,([label,...kinds],i)=>pick('news-filter:'+i,label,i===group,false,
       info(label,i?`只看${kinds.join('、')}的消息。不会推进时间。`:'最近 90 条同行动态，不含个人私信。')))}</div>
@@ -10968,19 +11701,19 @@ function clothesPanel(g) {
   const equipped=g.art[set.key]===ui.style;
   return tabSheet('服饰与手势','shirt',LOOKS.map(x=>x.name),`<div class="split wardrobe">
     <div class="stack sticky">
-      <div class="feature">${setting(g,g.room)}${actorPortrait(g,-1,a)}
-        <div class="label" ${hintAttrs(purchaseHint(g,'style',String(ui.style)))}><h2>${name}</h2><small>造型预览 · ${bonus}</small></div>
+      <div class="feature" ${hintAttrs(purchaseHint(g,'style',String(ui.style)))}>${setting(g,g.room)}${actorPortrait(g,-1,a)}
+        <div class="label"><h2>${name}</h2><small>造型预览 · ${bonus}</small></div>
       </div>
       <p class="world-note">${WORLD_NOTE}</p>
     </div>
-    <div class="stack">
+    <div class="stack style-options">
       ${lines(set.items,([label,cost,effect],i)=>btn('style:'+i,`<span class="avatar tiny">${photo({...g.art,[set.key]:i},ui.tab===1||ui.tab===2?'face':'card',faceState(g,-1).key)}</span>
         <div class="fill"><b>${label}</b><div class="small subtle">${effect}</div></div>
         ${g.art[set.key]===i?tag('穿戴中','rose'):g.closet[ui.tab].includes(i)?tag('已拥有','aqua'):`<b>${money(cost)}</b>`}`,`card-option${ui.style===i?' picked':''}`))}
       ${btn(`instant:wear:${ui.tab}:${ui.style}`,equipped?'正在穿戴':owned?'更换造型':`购买并穿戴 · ${money(cost)}`,'primary',equipped||!owned&&g.cash<cost)}
       <small>服装、妆容、配饰和手势可叠加。造型也影响经纪和制片项目。已购可免费换回。</small>
     </div>
-  </div>`,'','','STYLE · 上海造型室');
+  </div>`,'','','STYLE · 魔都造型室');
 }
 function roomsPanel(g) {
   const r=ui.tab,i=ui.place,room=g.rooms[r], s=g.spaces[r], [name,,price,fee,,desc]=SPACES[r][i],monthly=monthlyRent(g,r,i);
@@ -11012,7 +11745,7 @@ function roomsPanel(g) {
         <p class="world-note">${WORLD_NOTE}</p>
       </div>
     </div>
-  </div>`,'large',btn('go:clothes','服饰与手势 '+icon('arrow'),'link'),'LOCATIONS　/　上海市');
+  </div>`,'large',btn('go:clothes','服饰与手势 '+icon('arrow'),'link'),'LOCATIONS　/　魔都');
 }
 function balanceTable(g,w) {
   return `<div class="grid three"><div class="block">${label('经营收入',money(w.income))}</div><div class="block">${label('经营支出',money(w.cost))}</div><div class="block ${net(w)<0?'negative':'positive'}">${label('经营利润',money(net(w)))}</div></div>
@@ -11046,7 +11779,7 @@ function funds(g) {
   const line=points.map((p,i)=>`${14+i*26},${98-Math.round((p-min)/(max-min)*88)}`).join(' ');
   return `<div class="grid">
     <div class="block stack">
-      <h3>上海文娱指数</h3>
+      <h3>魔都文娱指数</h3>
       <div class="row spread">${label('本期每份',money(g.price))}${label('持有份数',g.fund)}</div>
       ${svg('0 0 340 110',`<path d="M8 12H332M8 55H332M8 99H332" stroke="#ded7eb" stroke-dasharray="4 4"/>
         <polyline points="${line}" stroke="#7951a9" stroke-width="3" fill="none"/>${line.split(' ').map(s=>`<circle cx="${s.split(',')[0]}" cy="${s.split(',')[1]}" r="4.5" fill="#ed6986"/>`).join('')}`,'chart-line','xMidYMid meet')}
@@ -11086,7 +11819,7 @@ function splitText(o,s) {
 function commercePanel(g) {
   const {lead:id,tab:channel,item,plan}=ui,job=CAMPAIGNS[channel],selling=channel<2;
   const header=body=>tabSheet('商务带货','bag',CAMPAIGNS.map(j=>j.name),body,'large',
-    btn('go:bank:5',`待回款 ${pendingOrders(g).length} 笔 ${icon('arrow')}`,'dark'),'SHANGHAI　/　商务合作');
+    btn('go:bank:5',`待回款 ${pendingOrders(g).length} 笔 ${icon('arrow')}`,'dark'),'魔都　/　商务合作');
   if(g.role&&id<0) return header(`<div class="split">${feature(g.art,'艺人商务合作',job.work,'bay',1)}
     <div class="block stack"><h3>${job.name}</h3><p>以${ROLE_SHORT[g.role]}身份安排在约艺人，${g.role===2?'按代理合约收取佣金':'公司承担执行开支，按合约分账'}。还没有签约艺人。</p>
     ${btn('go:team:1','发掘与招募','primary')}${btn('go:training','临时工作与专业培训')}</div></div>`);
@@ -11460,8 +12193,12 @@ function savePanel(g) {
     </div>`;
   });
   return sheet(g?SETTINGS:'读取存档',g?'gear':'folder',`<div class="stack">
-    ${g?`<div class="settings-row">
-      ${btn('audio',icon(sound?'audio':'mute')+'游戏音效 · '+(sound?'开':'关'),'switch'+(sound?' on':''))}
+    <div class="settings-row audio-desk">
+      ${soundSwitch()}
+      <label for="volume">音量<input id="volume" type="range" min="0" max="100" step="1" value="${volume}" aria-valuetext="${volume}%"><output id="volume-value" for="volume">${volume}%</output></label>
+      <small>轻点开关试听，静音时可预调。切到后台停声，返回后操作时恢复。自动推进只响一次。</small>
+    </div>
+    ${g?`<div class="settings-links">
       ${btn('go:tuning',icon('gear')+'修改器','primary')}
       ${btn('title',icon('home')+'返回主菜单','dark')}
     </div>`:''}
@@ -11469,19 +12206,25 @@ function savePanel(g) {
     ${legacy}
     <div class="save-list">${slots}</div>
     <div class="row wrap">${g?btn('export',icon('download')+'导出 JSON 备份','primary fill'):''}${btn('import',icon('upload')+'导入 JSON 备份','btn fill')}</div>
-    ${notice(`${VERSION} 使用独立存档。可只读继承 2.0、3.0、3.1、4.0、4.1、4.2、4.3。导入只替换 ${VERSION} 自动档。`+migrationNote(43),'calm')}
+    ${notice(`${VERSION} 使用独立存档。可只读继承 ${PREVIOUS}。导入只替换 ${VERSION} 自动档。`+migrationNote(44),'calm')}
     <small>长期游玩请定期导出 JSON，换浏览器或移动 HTML 前务必备份。1.0 不兼容。3.1 及更早可读档：${CONVERSION}</small>
   </div>`,'slim','',g?'SETTINGS　/　游戏选项':'CONTINUE　/　读取进度');
 }
 function helpPanel(g) {
   const intro=['明星通过六项共通能力、五项专业训练和造型搭配提升作品表现。接单后可以先准备再履约。','老板需签约、立项并等待首映。留意月薪与发行成本，首映前可追加路演。','经纪人要匹配艺人专长，选择佣金提案，必要时协调休整或进行公关。'];
-  return sheet('上海新手指南','help',`<div class="stack">
-    ${notice('日程由你安排。悬停或用键盘聚焦可查看活动、数值与人物标签说明。','calm')}
+  return sheet('魔都新手指南','help',`<div class="stack">
+    ${notice('轻点执行，长按看说明。长说明可上下滑动，点「收起」或空白处关闭。电脑也可用鼠标悬停、Tab 聚焦，Esc 返回。','calm')}
+    <div class="block stack tight">
+      <h3>手机和电脑都能玩</h3>
+      <p>点主角头像看能力和职业，点体力、心理或负荷查状态与余效。轻点或长按立绘的脸可看表情原因。点日期打开月历，窄屏可切换「滚动七天」「整月手排」「策略与攻略」。横竖屏共用同一进度。</p>
+      <p>点右上角的声音按钮开启音效。在齿轮里调音量或静音；音量归零也会静音。音效只在本页合成，批量推进以结束或暂停时的反馈为准。每次重新打开网页默认静音。</p>
+      <p>存档在当前浏览器。换设备先从设置导出 JSON，另一端打开同版游戏后点「读取存档」导入。不会联网同步。</p>
+    </div>
     <div class="block stack tight">
       <h3>怎么看成功率</h3>
       <p>百分骰只掷一次，点数越大越好。例：成功率 75%（含爆发 4%）表示 26～100 点成功。其中 97～100 爆发，80～96 出色，26～79 平常。1～25 不通过，若有 10% 还价机会，16～25 为还价，1～15 失利。</p>
       <p>能力与场景决定基准。体力、心理、艺人体力与心理先按相对百分比合并，乘到基准上；再加性格、称号、天赋、伤病等固定修正。比如 60% 相对提升 10% 变成 66%，再加 3 个百分点是 69%。极端值会缓和，高手也有失手可能。</p>
-      <p>普通行动按成功率和收益范围判定；试镜与议价先算分，再按与竞争线的差距换算概率。初筛按投递当天的数值锁定，复试重新评估。悬停看依据，行动后点「事件记录」看实际掷点和数值变化。风险与负荷下降也是好事。</p>
+      <p>普通行动按成功率和收益范围判定；试镜与议价先算分，再按与竞争线的差距换算概率。初筛按投递当天的数值锁定，复试重新评估。长按或悬停看依据，行动后点「事件记录」看实际掷点和数值变化。风险与负荷下降也是好事。</p>
       <p>每一轮只预测本轮。初筛锁定投递时的条件；试镜比较对手和策略，复试会参考之前的表现。现场发挥与合同达标分开计算，按约完工仍结基础款。市场、延期、播出评价和自办票房不是保底收入。</p>
       <p>休息、临工、发掘和准备材料都有保底，发挥只影响额外收获。排日程时先估算，执行时再按实际状态判定。改名、购物、签字、拒绝、分手、处理明确的剧情选项不掷骰。</p>
     </div>
@@ -11491,11 +12234,11 @@ function helpPanel(g) {
       <p>心理低落会降低效率。心理低于 32 时，带人工作失利可能引发分歧。隔日低于 16 或连续两天低于 30 会触发职业倦怠，缓冲期 7 天。职业危机是另一项风险，不等于负荷。</p>
       <p>负荷＝跟进、合同、临时加拍、返工等未了责任＋近期压力。达到 40、60、80 时，耗能依次增加 15%、35%、55%，隔日心理额外 −4、−7、−10。超过 100 仍保留所有来源。体力过低时心理还会下滑。行动回执和隔日恢复分开列在「事件记录」。</p>
       <p>近期压力最高 36。常规拍摄 +6、商务 +4、宣传 +3、训练 +2；社交最多 −4、散步最多 −7、睡觉最多 −12。已有压力超过 1 点时，一天最多缓解约六成，未履行的合同不会消失。工作、商务与宣传后隔日最多恢复 4 体力和 1 心理，体力恢复少于当次消耗。</p>
-      <p>点左栏「负荷明细」可委派统筹、拒绝花絮、亲自办完或委派返工。睡觉和改期不消除责任。履约后自动释放合同；失利的拍摄、排练、商务或赶工另留 12 点返工，原负荷达到 60 时为 18 点。返工不占用原合同档期，也不是市场播出延期。</p>
+      <p>点主页「负荷」可委派统筹、拒绝花絮、亲自办完或委派返工。睡觉和改期不消除责任。履约后自动释放合同；失利的拍摄、排练、商务或赶工另留 12 点返工，原负荷达到 60 时为 18 点。返工不占用原合同档期，也不是市场播出延期。</p>
       <p>手排和已签工作优先。体力不足时已签工作仍可按原计划进行，但强撑有心理、伤病及信誉代价。自动计划可在空档整理积压，不会替你拒绝工作、解除合约或支付委派费。</p>
     </div>
     <div class="block stack tight">
-      <h3>01　上海的生活</h3>
+      <h3>01　魔都的生活</h3>
       <p>每月 30 天，每天一项活动。打开「月度日程」，选事业方向、工作态度和当前目标，可直接「执行至月底」。还可指定日常侧重，另选攻略人物。点日期可按六类手排；手排与合约不会被普通休息覆盖。试镜、签字、收工、恋爱和重要事件会暂停。处理后留在月历，点击「继续月计划」。</p>
       <p>月历内切换本月和下月会保留各自的草稿；关闭月历前请保存。空白月份可沿用上月偏好，预算归零、手排与合约不变。换人、提高额度、增加频次、变更交往意向或重新启用付费互动时需要确认，只改训练内容不重复授权。</p>
       <p>执行至月底时，普通延期和作品评价合并到「播出回顾」，展开看日期与到账。月底仍会停在结算单，下一天不自动执行。点主页日期始终能开月历。手动训练或相约后可留在原页，点顶部回执核对掷点和收支。</p>
@@ -11505,18 +12248,18 @@ function helpPanel(g) {
       <p>「攻略人物」可与单项专练、兼职、经营星网等同时使用。点卡片选人，按档案编号区分同名角色。默认交友、每 7 天最多 2 次、预算 0 元。保存策略或执行后生效。停用攻略只取消自动穿插，手排和职业策略保留。</p>
       <p>频率按连续 7 天计算，换周、跨月和换人不会重置。最近穿插的互动、与该人的自主互动和已锁定的相约都会占用名额。只有双方意愿、状态和档期都合适才安排；休养以倾听、探望为主，退圈时不打扰。互动失利也算一次，不补刷。</p>
       <p>交友不主动约会。恋爱需另选，告白、回应追求和确定关系都由你决定；可选「本月先交友」继续职业计划。月预算只限自动互动，默认仅免费；换人、停用不返还已用额度，手动活动与剧情消费另计。下月需另存策略。</p>
-      <p>主界面左侧的「当前状态」显示事件余效，点击详情可查来源与时间。右上角「设置与存档管理」中的修改器只调整当前主角，确认后写入自动档。修改现金不计收入，也不替你达成履历或重算合同。</p>
+      <p>主页「当前状态」或手机上的「状态」可查看事件余效的来源与时间。右上角「设置与存档管理」中的修改器只调整当前主角，确认后写入自动档。修改现金不计收入，也不替你达成履历或重算合同。</p>
       <p>「发展路线」可改主修或兼修。影视组讯看定妆资料，歌唱看小样，其他方向各有专项活动。老板和经纪人入行当天就能发掘、接洽新人；实习只是有报酬的自选工作。顶栏的齿轮和成长手账分别管理存档与个人资料。</p>
-      <p>三种身份各有八个方向和八阶资历。经纪人和老板点击本人名片下的业务名可转向。专长影响对口项目与自动练习，项目一旦投递就按当时的方向处理。艺人方向由你另外选择。</p>
+      <p>三种身份各有八个方向和八阶资历。经纪人和老板从成长手账的「职业路线」可转向。专长影响对口项目与自动练习，项目一旦投递就按当时的方向处理。艺人方向由你另外选择。</p>
     </div>
     <div class="block stack tight"><h3>八面星途</h3>
       ${lines(PATHS,(p,i)=>`<p>${tag(pathName(i),'rose')} ${p.intro}</p>`)}
       <p>有效实绩须等作品出分，作品口碑至少 40、个人表现不低于合约要求 −8。群演、驻唱和自主短片不计跨界实绩。不同方向独立积累履历，最高职级影响行业待遇；平级时优先主修。</p>
-      <p>点击主页六项数值或项目上的「共通」看能力档案。节奏感能同时改善唱跳和喜剧停顿，临场应变更利于直播救场。职业技巧占基础表现 68%，共通能力综合占 32%，再考虑身心、负荷与竞争。擅长一项不能代替其他门槛。</p>
+      <p>在培训页点「共通能力训练」或在项目上点「共通」看能力档案。节奏感能同时改善唱跳和喜剧停顿，临场应变更利于直播救场。职业技巧占基础表现 68%，共通能力综合占 32%，再考虑身心、负荷与竞争。擅长一项不能代替其他门槛。</p>
       <p>想一边唱歌一边拍戏？在「发展路线」把影视加入兼修，可在大厅切换组讯。换主修时，原路线自动保留为兼修。自动「基本功」会轮练，邀约先匹配主修再看兼修。最多同时跟进 3 份申请，同一天只能做一件事。兼修不是跨界头衔，仍要拿到两项实绩再做联演。</p>
     </div>
     <div class="block stack tight"><h3>主业与兼业</h3>
-      <p>主页左侧打开「职业组合」。转型要有实绩、能力与口碑；完成两次实务并支付启动金，才可兼任。想带新人或开公司，先在「签约与自立」成立机构。个人独家约期间不能兼任，提前解约仍需补偿，已签工作保留抽成。</p>
+      <p>点主角头像，在成长手账打开「职业组合」。转型要有实绩、能力与口碑；完成两次实务并支付启动金，才可兼任。想带新人或开公司，先在「签约与自立」成立机构。个人独家约期间不能兼任，提前解约仍需补偿，已签工作保留抽成。</p>
       <p>切换办事身份不会换主业。各身份分别积累技能、团队和交付业绩，共用时间、健康、现金、声誉和贷款。已兼任身份无法注销，固定费用持续累加。课程、试镜、续约、履约和反馈按原身份处理，倒计时不暂停。艺人到期仍有在途工作时，先履行旧约，续约后才可接新单。</p>
       <p>生涯回顾取材于主业、亲历的作品、人际关系和财务状态。没有规定的成功路线。你和同行的名字可以在各自资料里单独修改。</p>
     </div>
@@ -11538,11 +12281,11 @@ function helpPanel(g) {
       <p>月底扣租金、薪资和到期本息。危机达到 60 会预警，七天内若未降至 40 以下将离行。「培训休息」可花时间修复，也可花钱紧急协调。低谷可复出。</p>
     </div>
     <div class="block stack tight">
-      <h3>上海的生活账与商务合作</h3>
+      <h3>魔都的生活账与商务合作</h3>
       <p>每月基础生活费 ¥2,280，合租房 ¥2,000。加上职业维护，单一身份起步月支出：明星 ¥4,580、老板 ¥4,960、经纪人 ¥4,740。个人生活只收一份；机构运营、占用场地、底薪按天累计。临工与实习有保底，课程、差旅、投放和制作另计。</p>
-      <p>主页「商务带货」可亲自上镜，或指定当前身份的在约艺人。零粉丝能接试用短片，直播要 150 粉丝，商场站台、商业拍摄另看口碑。选商品、合作规格和预算后，悬停四档结果查看粉丝与收支。完成合作提升商务、选品或上镜能力，不算影视履历。</p>
+      <p>主页「商务带货」可亲自上镜，或指定当前身份的在约艺人。零粉丝能接试用短片，直播要 150 粉丝，商场站台、商业拍摄另看口碑。选商品、合作规格和预算后，长按或悬停四档结果查看粉丝与收支。完成合作提升商务、选品或上镜能力，不算影视履历。</p>
       <p>直播和种草 7 天后核退。有效销售额 × 商品佣金率，加上服务费，再扣平台费，按合约分给机构与艺人。个人与经纪人各自预扣 10%，公司预扣 7%。机构经营时，艺人所得只进入本人账户。预计分得不等于可用余额；到账时若欠预支，还要按税前份额的 25% 抵还，最多抵到还清。</p>
-      <p>每单占一天，费用先付，4～12 天后按原身份自动结清。反馈会影响声誉；密集、不匹配的广告会损害信任、增加危机。财务中心的「商务回款」保留最近 36 单。金额取上海生活量级，合同、税率、退货与平台规则均为游戏模拟，不能用于真实交易。</p>
+      <p>每单占一天，费用先付，4～12 天后按原身份自动结清。反馈会影响声誉；密集、不匹配的广告会损害信任、增加危机。财务中心的「商务回款」保留最近 36 单。金额参照魔都的生活成本，合同、税率、退货与平台规则均为游戏模拟，不能用于真实交易。</p>
     </div>
     <div class="block stack tight">
       <h3>04　不设限的生涯</h3>
@@ -11552,7 +12295,7 @@ function helpPanel(g) {
       <p>书名号内是作品名，旁边是本次工作或角色。《春碗》说的是「春节联欢晚饭」。这些趣味标题是文字戏仿，游戏不包含对应的真实歌曲、影视片段或节目素材。</p>
       <p>${WORLD_NOTE}</p>
     </div>
-    <small>按 Esc 可关闭普通面板。游戏无需联网，推荐桌面横屏。在右上角齿轮「设置与存档管理」中可调整音效、导出备份或返回主菜单。</small>
+    <small>游戏无需联网。右上角齿轮「设置与存档管理」可调整音效、导出备份或返回主菜单。</small>
     ${btn('close','知道了','primary')}
   </div>`,'slim');
 }
@@ -11579,6 +12322,7 @@ function liveView(g) {
     <section class="story scroll stack">
       <div class="row spread"><div class="kicker">${slotName(g.turn)}　/　${ownerLabel(g,j)}${title}</div>${circle('close','close','稍后再来')}</div>
       <div class="live-title">${poster(j)}<div class="fill"><h2>《${esc(j.title)}》</h2>
+        <div class="live-artist">${personLink(g,j.id)} · ${esc(j.label)}${j.line==='concert'?' · '+VENUES[j.venue][0]:''}</div>
         <span class="price">预计 ${estimate(g,j).predicted} 分　合约要求 ${j.target}　体力 ${g.energy} · 心理 ${g.mind} · 负荷 ${workload(g)}</span></div></div>
       <small>${j.id>=0?`艺人体力 −${artistWrapCost(g,j)}。`:''}${j.briefing?'已含加拍花絮。':''}按约交付后解除本项目负荷，失利会留下返工，保底不变。</small>
       <p>${linkedText(g,cue,n?mentions(g,cue,[j.id]):[])}</p>${j.partner>=0?`<small>现场搭档 · ${personLink(g,j.partner)}　${profession(g.cast[j.partner])}</small>`:''}
@@ -11738,9 +12482,15 @@ function refresh(keep=true,forecast) {
   hideTip();
   const scroll=keep?$layer.querySelector('.sheet-body')?.scrollTop:panel==='calendar'?ui.scroll:0;
   $layer.innerHTML=panelBody(game,forecast);
+  if(panel==='bank') {
+    const table=$layer.querySelector('.table');
+    if(table) for(const row of table.tBodies[0].rows) {
+      for(const cell of row.cells) cell.dataset.label=table.tHead.rows[0].cells[cell.cellIndex].textContent;
+    }
+  }
   emphasize($layer);
   if(ui.peek) for(const b of $layer.querySelectorAll('button[data-do]')) {
-    if(/^(face|person|close|people-back|tab|social-mode|outing|lesson|deal)(:|$)/.test(b.dataset.do)) continue;
+    if(/^(face|person|close|people-back|tab|see-social|social-mode|outing|lesson|deal)(:|$)/.test(b.dataset.do)) continue;
     b.setAttribute('aria-disabled','true');b.dataset.lock='请先返回并处理待定选择。';
   }
   $app.inert=!!$layer.innerHTML;
@@ -11754,6 +12504,7 @@ function returnToCase(g,res,code) {
   if(!calendarOrigin&&!g.events.length&&!g.ended&&g.cases.some(a=>a.code===code)) openPanel('case',{code});
 }
 function autoAdvance(g,steps,collect=false) {
+  if(panel==='calendar'&&compactPlanner.matches) {ui.section='week';ui.planAt=-1;ui.scroll=0;}
   const summary=simulateDays(g,calendarOrigin?Math.min(steps,MONTH-g.turn%MONTH):steps,ui.mode??g.autoPlan,{defer:true,collect});
   saveAndDraw();
   if(g.events.length||g.ended||calendarOrigin) return;
@@ -11868,7 +12619,7 @@ function changeChoice(field,value) {
 function drawCreator() {
   const pos=$app.querySelector('.scroll')?.scrollTop;
   render();
-  if(pos&&draft.step) $app.querySelector('.scroll').scrollTop=pos;
+  if(pos) $app.querySelector('.scroll').scrollTop=pos;
 }
 function beginCareer() {
   const name=draft.name.trim();
@@ -11926,12 +12677,16 @@ function commandHandler(command,confirmed=false) {
     const conflicts=expiring.map(({a,today})=>`《${a.title}》${stepName(g,a)}：${today?'今天截止，继续后会过期':'后续没有可用档期'}`).join('；');
     return confirmAction('确认占用今天',conflicts+'。仍要按原选择使用这一天吗？取消可先跟进。',()=>commandHandler(command,true));
   }
-  if(cmd!=='audio') chime();
   switch(cmd) {
-    case 'audio': sound=!sound;chime(1);render();toast(sound?'音效已开启':'音效已关闭');break;
+    case 'audio':
+      sound=!sound;
+      if(!volume) volume=48;
+      if(!sound) quiet();
+      syncAudio();
+      toast(sound?`音效已开启 · ${volume}%`:'音效已关闭');break;
     case 'new': game=null;calendarOrigin=null;resetDraft();panel='';render();break;
     case 'resume': readManual(0);break;
-    case 'role': resetDraft(i);render();break;
+    case 'role': resetDraft(i);drawCreator();break;
     case 'custom': draft.step++;render();break;
     case 'back-create': if(draft.step) draft.step--;else draft=null;render();break;
     case 'set': changeChoice(a,j);break;
@@ -12127,13 +12882,18 @@ function commandHandler(command,confirmed=false) {
       previous.dirty=true;backToOrigin();break;
     }
     case 'copy-plan':copyPreference(g);break;
+    case 'plan-view':
+      ui.section=a;ui.planAt=-1;ui.scroll=0;refresh(false);break;
     case 'clear-month':
       planMonth(g,ui.tab,0,true,null,true);
       editCalendar(g);saveAndDraw(true);break;
     case 'fill-month':case 'run-month':case 'play-day':applyCalendar(g,cmd);break;
     case 'auto':if(panel==='calendar') applyCalendar(g,cmd,i);else autoAdvance(g,i);break;
     case 'choose-slot':{
+      if(i>=0&&Math.floor(i/MONTH)!==month(g)-1+ui.tab) restoreCalendar(g,Math.floor(i/MONTH)+1-month(g));
       const entry=covers(g,i);
+      if(i>=0) ui.dayScroll=ui.scroll;
+      if(compactPlanner.matches) ui.scroll=i<0?ui.dayScroll:0;
       ui.planAt=i;ui.slotGroup=entry?slotCategory(entry):3;
       ui.dayContact=entry&&Object.hasOwn(SOCIAL,entry.key)?entry.arg:undefined;
       refresh(false);break;
@@ -12143,7 +12903,9 @@ function commandHandler(command,confirmed=false) {
       const choice=cmd==='plan-contact'?contactSlot(g.role,FREE_CONTACTS[i],j):dailyChoices(g)[i];
       const result=planDay(g,ui.planAt,choice);
       if(!result.error) ui.planAt=-1;
-      accept(result,true);break;
+      accept(result,true);
+      if(!result.error&&compactPlanner.matches) $layer.querySelector('.sheet-body').scrollTop=ui.dayScroll||0;
+      break;
     }
     case 'pass':
       g.skippedOffer=i;g.skipUntil=g.turn+WEEK;
@@ -12176,10 +12938,14 @@ function commandHandler(command,confirmed=false) {
     case 'support':ui.support=i;refresh();break;
     case 'partner':ui.partner=i;refresh();break;
     case 'available-only':ui.availableOnly=!ui.availableOnly;refresh();break;
+    case 'board-list':$layer.querySelector('.listing').scrollIntoView({block:'start'});break;
+    case 'see-social':$layer.querySelector('.interactions').scrollIntoView({block:'start'});break;
     case 'offer':{
       const y=$layer.querySelector('.list-scroll').scrollTop;
       ui.code=i;ui.via=ui.partner=undefined;refresh();
-      $layer.querySelector('.list-scroll').scrollTop=y;break;
+      $layer.querySelector('.list-scroll').scrollTop=y;
+      if($layer.querySelector('.book-card .compact-link')?.offsetWidth) $layer.querySelector('.book-card').scrollIntoView({block:'start'});
+      break;
     }
     case 'budget':ui.plan=i;refresh();break;
     case 'deal':ui.deal=i;refresh();break;
@@ -12245,19 +13011,28 @@ function commandHandler(command,confirmed=false) {
 }
 document.addEventListener('click',event=>{
   const button=event.target.closest('button[data-do]');
-  if(!button) return;
+  if(!button) {
+    const node=touchInput&&touchHint(event.target);
+    if(node&&!event.target.closest('label')) showTip(node,true,true);
+    return;
+  }
   if(event.detail>1&&button.dataset.do.startsWith('act:')) return;
   if(button.getAttribute('aria-disabled')==='true') {
     event.preventDefault();
-    showTip(button,true);
+    showTip(button,true,touchInput);
     return;
   }
   const restore=event.detail===0&&button.closest('.tabs');
-  commandHandler(button.dataset.do);
+  interact(button.dataset.do);
   if(restore) $layer.querySelector(`.tabs [data-do="${button.dataset.do}"]`)?.focus({preventScroll:true});
 });
 document.addEventListener('keydown',event=>{
   if(event.isComposing) return;
+  touchInput=false;blockClick=false;
+  if(!$shield.hidden) {
+    if(event.key==='Escape'||event.key==='Tab') hideTip();
+    if(event.key!=='Tab') {event.preventDefault();return;}
+  }
   if(event.target.closest('.tabs')&&['ArrowLeft','ArrowRight'].includes(event.key)) {
     event.preventDefault();
     const buttons=[...event.target.closest('.tabs').querySelectorAll('button')];
@@ -12265,15 +13040,20 @@ document.addEventListener('keydown',event=>{
     return;
   }
   if(event.key==='Escape') hideTip();
-  if(event.key==='Enter'&&event.target.id==='rename-name') {event.preventDefault();commandHandler('yes');return;}
+  if(event.key==='Enter'&&event.target.id==='rename-name') {event.preventDefault();interact('yes');return;}
   if(event.key==='Escape') {
-    if(pending) commandHandler('no');
-    else if(ui.from) backToOrigin();
-    else if(panel) closePanel();
-    else if(draft) commandHandler('back-create');
+    if(pending) interact('no');
+    else if(ui.from) interact('people-back');
+    else if(panel) interact('close');
+    else if(draft) interact('back-create');
   }
 });
+document.addEventListener('change',event=>{
+  if(event.target.id==='volume') cue('confirm');
+});
 document.addEventListener('input',event=>{
+  if(event.target.id==='volume') {setVolume(event.target.valueAsNumber);return;}
+  if(event.target.matches('select')) cue('select');
   if(event.target.id==='focus-search') {
     ui.query=event.target.value;
     el('target-cards').innerHTML=targetCards(game);
@@ -12304,6 +13084,26 @@ document.addEventListener('input',event=>{
     el('cast-results').innerHTML=html;el('match-count').textContent=count+' 人';
   }
 });
+let fullHeight=innerHeight;
+function fitKeyboard() {
+  const screen=window.visualViewport,root=document.documentElement;
+  const field=document.activeElement;
+  const editing=field?.matches('input:not([type=range]),textarea');
+  if(!editing) fullHeight=innerHeight;
+  if(!editing||!screen||screen.scale>1.01||screen.height>Math.max(innerHeight,fullHeight)-80) {
+    root.style.removeProperty('--usable');
+    root.style.removeProperty('--keyboard-top');
+    root.classList.remove('typing');
+    return;
+  }
+  root.classList.add('typing');
+  root.style.setProperty('--usable',screen.height+'px');
+  root.style.setProperty('--keyboard-top',screen.offsetTop+'px');
+  field.scrollIntoView({block:'nearest',inline:'nearest'});
+}
+window.visualViewport?.addEventListener('resize',fitKeyboard);
+document.addEventListener('focusin',()=>requestAnimationFrame(fitKeyboard));
+document.addEventListener('focusout',()=>requestAnimationFrame(fitKeyboard));
 el('import').addEventListener('change',event=>{
   const file=event.target.files[0];
   event.target.value='';restoreFile(file);
