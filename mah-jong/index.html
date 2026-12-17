@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#063d34">
 <meta name="format-detection" content="telephone=no">
-<title>上海麻将</title>
+<title>家常麻将</title>
 <link rel="icon" href="data:,">
 <style>
 :root {
@@ -125,7 +125,7 @@ button.hint .icon { color:var(--gold) }
   margin-top:clamp(7px,1.5vh,18px);
 }
 .hero { flex:1; min-height:146px; position:relative; display:flex; align-items:center; justify-content:center }
-.skyline { position:absolute; top:44%; transform:translateY(-50%); width:104%; opacity:.88 }
+.medallion { position:absolute; width:82%; height:91%; color:#edcf87; opacity:.7 }
 .hero::before {
   content:""; position:absolute; width:98%; height:100%; top:6%;
   background:radial-gradient(ellipse,#9dc55c44,transparent 64%);
@@ -171,7 +171,7 @@ button.hint .icon { color:var(--gold) }
   padding-inline:var(--gutter);
   background:linear-gradient(180deg,#05292266,#052c25c2);
 }
-header,.turn,.left,.seat-name,.in-hand,.front,.wall,.rail,.desk-cards,.pack,.mini {
+.turn,.left,.seat-name,.in-hand,.front,.wall,.rail,.desk-cards,.pack,.mini {
   display:flex; align-items:center;
 }
 .desk {
@@ -191,21 +191,11 @@ header,.turn,.left,.seat-name,.in-hand,.front,.wall,.rail,.desk-cards,.pack,.min
     radial-gradient(ellipse at 50% 52%,#23805f 0,#11664f 48%,#084c3e 80%,#063933 100%);
   box-shadow:inset 0 0 16px 3px #001a17a6,0 0 0 2px #613319,0 0 0 3px #efc98391;
 }
-header {
-  position:absolute; z-index:2; top:3px; left:5px; right:5px;
-  justify-content:space-between; pointer-events:none;
+.left {
+  position:absolute; z-index:2; top:3px; left:5px; pointer-events:none;
+  min-height:44px; padding-left:5px; gap:4px; text-shadow:0 2px 3px #00251b;
+  font-size:clamp(18px,5vw,23px); line-height:1;
 }
-header button,.left {
-  min-height:44px; min-width:44px; border-radius:16px;
-  gap:4px; color:var(--cream); font-size:clamp(18px,5vw,23px); line-height:1;
-}
-header button {
-  pointer-events:auto; padding-inline:clamp(7px,2vw,11px);
-  background:linear-gradient(#0d6453,#073f36);
-  box-shadow:0 2px 3px #00291d91,inset 0 0 0 1px #c3dcc18c;
-}
-header .icon { color:#ffdf8a; width:1.2em; height:1.2em }
-.left { padding-left:5px; text-shadow:0 2px 3px #00251b }
 .left b,.in-hand b { font:800 clamp(22px,6.35vw,30px)/1 Arial,sans-serif; color:var(--gold) }
 .seat {
   position:absolute; flex-direction:column; justify-content:flex-start;
@@ -470,12 +460,12 @@ header .icon { color:#ffdf8a; width:1.2em; height:1.2em }
   background:linear-gradient(90deg,transparent,#03372ce0 15% 85%,transparent);
   color:#e0f0dc;
 }
-.turn.your-turn,.offering,.adjust { color:#ffe597 }
+.turn.your-turn,.offer-note,.adjust { color:#ffe597 }
 .turn.your-turn::before,.turn.your-turn::after {
   content:""; width:7px; height:7px; background:currentColor; transform:rotate(45deg); margin:0 12px;
 }
-.turn.offering { justify-content:space-between; padding-left:10px; background:#053e36b0; border-radius:13px }
-.hint.small { font-size:clamp(22px,5.3vw,25px); padding:0 10px; gap:4px; min-height:52px; box-shadow:0 2px 0 #063c2b }
+.turn.bids { padding:0; gap:clamp(7px,1.8vw,11px) }
+.bids button { flex:1; min-width:0; height:100%; font-size:clamp(22px,6.25vw,31px); white-space:nowrap }
 .adjust { justify-content:space-between; gap:4px; padding:0; white-space:nowrap }
 .step {
   min-height:52px; min-width:29%; gap:1px; border-radius:13px;
@@ -513,12 +503,14 @@ header .icon { color:#ffdf8a; width:1.2em; height:1.2em }
   transform:translateY(-10px); outline:var(--space) solid #ffd041; z-index:2;
   box-shadow:0 5px #ffbe2e,0 10px #a5681b,0 10px 10px #ffd352aa;
 }
-.actions { display:flex; gap:clamp(8px,2vw,12px); height:var(--action-height); flex:none }
-.actions button { height:100%; min-width:0; flex:1; font-size:clamp(22px,5.95vw,30px); white-space:nowrap }
-.actions .drop { flex:1.24; font-size:clamp(25px,6.95vw,35px) }
-.actions.bids { gap:clamp(6px,1.6vw,11px) }
-.actions.bids button { font-size:clamp(22px,6.25vw,31px) }
-.actions.bids button:only-child { flex:none; width:100% }
+.actions {
+  display:grid; grid-template-columns:24fr 36fr 40fr; gap:clamp(8px,2vw,12px);
+  height:var(--action-height); font-size:clamp(22px,5.8vw,30px); white-space:nowrap;
+}
+.actions button { min-width:0; height:100%; font-size:inherit; gap:4px }
+.actions .icon { width:1em; height:1em }
+.actions .drop { font-size:clamp(24px,6.6vw,35px) }
+.offer-note { display:grid; place-items:center }
 
 /* 暂停页、放大查看和提示 */
 #notice {
@@ -675,9 +667,11 @@ h3:first-child { margin-top:0 }
   .summary { padding-top:6px }
   .again { padding-bottom:12px }
 }
+@media (max-width:379px) {
+  .actions .icon { display:none }
+}
 @media (max-width:350px) {
   .board { --gutter:3px }
-  header button { padding-inline:6px; font-size:17px }
   .seat-name { font-size:20px }
   .seat-2 .seat-id,.seat-2 .seat-name { gap:2px }
   .seat-2 .portrait { width:19px }
@@ -693,17 +687,14 @@ h3:first-child { margin-top:0 }
   .scene { --who:22px; --sub:16px }
   .step { font-size:19px }
   .turn.your-turn::before,.turn.your-turn::after { margin:0 4px }
-  .hint.small { font-size:19px; padding:0 7px }
   .menu { width:86% }
   .links button { font-size:19px }
   .links .icon { width:20px }
   .sheet-body { padding-inline:12px }
   .pick-set { padding-inline:6px }
-  .actions button { font-size:22px; gap:3px }
-  .actions .drop { font-size:24px }
 }
 @media (max-width:315px) {
-  header .icon,.links .icon { display:none }
+  .links .icon { display:none }
 }
 @media (prefers-reduced-motion:no-preference) {
   .from-1 { --origin:105px }
@@ -1506,33 +1497,16 @@ const backFace=`<rect x="3" y="3" width="54" height="78" rx="5" fill="none" stro
   <path d="M30 7 53 42 30 77 7 42Z" fill="none" stroke="#9ec795" stroke-width="1.4"/>
   <circle cx="30" cy="42" r="19.5" fill="#146951" stroke="#dfce88" stroke-width="1.6"/>
   <use href="#petal" x="14" y="26"/>`;
-const skyline=`<defs>
-  <linearGradient id="water" x2="0" y2="1"><stop stop-color="#ecca81" stop-opacity=".28"/><stop offset="1" stop-color="#ecca81" stop-opacity="0"/></linearGradient>
-  <pattern id="lit" width="8" height="9" patternUnits="userSpaceOnUse"><path d="M1 2H4" stroke="#f8d28b" stroke-width="2"/></pattern>
-  </defs>
-  <g fill="#82b9a0" opacity=".25">${repeatSvg(28,i=>`<rect x="${i*15}" y="${95+(i*43)%58}" width="${10+(i*5)%9}" height="${75-(i*43)%58}"/>`)}</g>
-  <g fill="#105346" stroke="#e6c67e" stroke-width="1.55" stroke-linejoin="round" opacity=".87">
-    <path d="M-4 169V119H20V139H41V105H66V169M243 168V72H254V52H276V168M282 169V55L304 51 320 165M344 168 369 61 390 69 376 168Z"/>
-    <path d="M299 168 317 66 342 47 353 168Z" fill="url(#lit)"/>
-    <path d="M309 168Q338 75 326 17L351 9Q344 38 363 168Z"/>
-    <path d="M326 17Q349 56 323 168M350 16Q328 74 356 151M329 28 348 22M331 43 349 37M332 57 350 51M332 71 351 65M331 86 353 80" fill="none"/>
-    <path d="M22 168 51 103H63L92 168M38 168 57 111 77 168M52 166 54 45H60L62 166M57 0V47M53 31H61M51 66H63"/>
-    <circle cx="57" cy="104" r="19"/><circle cx="57" cy="49" r="11"/><circle cx="57" cy="25" r="4"/>
-    <path d="M38 100H76M38 108H76M46 49H68M57 85Q39 104 57 123Q75 104 57 85Z"/>
-    <path d="M101 169V75H107V62H112V49H117V38H128V49H133V62H139V75H146V169ZM122 39V16"/>
-    <path d="M0 170H420M-4 159V134L9 127 23 134V159M361 170V123H371V111H376V99L383 89 390 99V111H395V123H420V170Z"/>
-    <circle cx="383" cy="114" r="6"/><path d="M383 110V114L387 116M361 131H420M361 137H420M363 145H417M0 162H66"/>
-    <path d="M5 168V147H29V154H50V168M345 168V150H419V168" fill="url(#lit)"/>
-  </g>
-  <rect y="171" width="420" height="34" fill="url(#water)"/>
-  <path stroke="#e5cd90" stroke-width="2" opacity=".58" d="M10 176H80M34 182H66M3 187H48M350 175H416M358 181H403M378 188H420M26 196H58"/>`;
 document.getElementById('art').innerHTML=`<defs>
   <clipPath id="headClip"><circle cx="32" cy="32" r="32"/></clipPath>
   <g id="petal">${flowerSymbol('#ffdb85','#9c531a')}</g>
   <g id="back">${backFace}</g>
   ${NAMES.map((_,t)=>`<g id="f${t}" text-anchor="middle" font-weight="900">${face(t)}</g>`).join('')}
   ${[1,2,3].map(i=>`<g id="friend${i}">${portrait(i)}</g>`).join('')}
-  <g id="city">${skyline}</g>
+  <g id="medallion" transform="translate(120 120)" fill="none" stroke="currentColor">
+    <circle r="114"/><circle r="102" opacity=".6"/>
+    ${repeatSvg(24,i=>`<path transform="rotate(${i*15})" d="M-10-108H-4L0-112 4-108H10M-4-108 0-104 4-108"/>`)}
+  </g>
   <g id="corner" stroke="currentColor" stroke-width="1.6" fill="none"><path d="M1 55V19H18V1H55M1 13V1H13V13H1M6 48V24H24V6H48M9 38 14 33 9 28M38 9 33 14 28 9"/></g>
   </defs>`;
 function piece(t,cls='') {
@@ -1552,7 +1526,7 @@ function notify(message) {
   notice.hidden=false;
   toastTimer=setTimeout(() => { notice.hidden=true; },4200);
 }
-const STORE='shanghai-mahjong.v1';
+const STORE='family-mahjong.v1';
 const LEVELS=['休闲','熟手'];
 let prefs={level:LEVELS[0],sound:true,voice:true};
 let record=emptyRecord();
@@ -1560,8 +1534,9 @@ let game=null;
 let storageProblem='';
 function load() {
   try {
-    const raw=localStorage.getItem(STORE);
-    if (!raw) return;
+    const current=localStorage.getItem(STORE);
+    const raw=current===null ? localStorage.getItem('shanghai-mahjong.v1') : current;
+    if (raw===null) return;
     const data=JSON.parse(raw);
     if (!data || !data.prefs || !LEVELS.includes(data.prefs.level) ||
       typeof data.prefs.voice!=='boolean' || typeof data.prefs.sound!=='boolean' ||
@@ -1572,9 +1547,13 @@ function load() {
     prefs=data.prefs;
     record=data.record;
     if (data.game!=null) {
-      if (validGame(data.game)) game=data.game;
-      else storageProblem='上局记录不完整，不能接着打。';
+      if (!validGame(data.game)) {
+        storageProblem='上局记录不完整，不能接着打。';
+        return;
+      }
+      game=data.game;
     }
+    if (current===null) save();
   } catch (e) {
     if (!(e instanceof DOMException || e instanceof SyntaxError)) throw e;
     storageProblem=e instanceof SyntaxError ? '本机记录无法读取。' : '本机不能保存，退出后牌局会丢失。';
@@ -1751,9 +1730,9 @@ const frieze = () => `<div class="frieze" aria-hidden="true">${repeatSvg(4,()=>a
 function lobby() {
   const resume=game && game.phase!=='over';
   return `<section class="view hall">${frieze()}
-    <div class="title-block"><div class="ornament"><i></i>${petal}家常大字版${petal}<i></i></div>
-      <h1>上海麻将</h1></div>
-    <div class="hero" aria-hidden="true">${art('city','420 205','skyline')}
+    <div class="title-block"><div class="ornament"><i></i>${petal}大字版${petal}<i></i></div>
+      <h1>家常麻将</h1></div>
+    <div class="hero" aria-hidden="true">${art('medallion','240 240','medallion')}
       <div class="fan">${piece(7)}${piece(31)}${piece(13)}</div>
     </div>
     <div class="menu">${storageAlert()}
@@ -1936,10 +1915,10 @@ function actionGroups(g) {
 }
 function turnLine(g) {
   if (g.phase==='respond' || g.phase==='self') {
-    const groups=actionGroups(g);
-    const words=groups.has('和牌')?'可以和牌':groups.has('自摸')?'可以自摸':
-      '可以'+Array.from(new Set([...groups.keys()].map(s=>s.endsWith('杠')?'杠':s))).reverse().join('、');
-    return `<div class="turn offering"><b>${words}</b>${button('hint',icon('light')+'帮我看看','hint small')}</div>`;
+    const groups=[...actionGroups(g).entries()].reverse();
+    return `<div class="turn bids" role="group" aria-label="可选操作">${button('answer','过','secondary',-1)}
+      ${groups.map(([kind,list])=>button('choice',kind+(list.length>1?'…':''),
+        kind==='和牌'||kind==='自摸'?'win-action':'primary',kind)).join('')}</div>`;
   }
   if (myTurn(g) && selected>=0) {
     return `<div class="turn adjust">
@@ -1957,21 +1936,23 @@ function turnLine(g) {
   return `<div class="turn ${myTurn(g)?'your-turn':''}"><b>${text}</b></div>`;
 }
 function controls(g) {
+  let right;
   if (g.phase==='self' || g.phase==='respond') {
-    const groups=[...actionGroups(g).entries()].reverse();
-    return `<div class="actions bids">${button('answer','过','secondary',-1)}
-      ${groups.map(([kind,list])=>button('choice',kind+(list.length>1?'…':''),
-        kind==='和牌'||kind==='自摸'?'win-action':'primary',kind)).join('')}</div>`;
+    const groups=actionGroups(g);
+    const words=groups.has('和牌')?'可以和牌':groups.has('自摸')?'可以自摸':
+      '可以'+Array.from(new Set([...groups.keys()].map(s=>s.endsWith('杠')?'杠':s))).reverse().join('');
+    right=`<b class="offer-note" role="status">${words}</b>`;
+  } else {
+    const active=myTurn(g), picked=active && selected>=0;
+    right=button('drop',picked?'打出 '+tileName(handValue(g,selected)):(active?'打出':'请稍候'),'primary drop','',picked?'':'disabled');
   }
-  const active=myTurn(g), picked=active && selected>=0;
-  return `<div class="actions">${button('hint',icon('light')+'帮我看看','hint','',active?'':'disabled')}
-    ${button('drop',picked?'打出 '+tileName(handValue(g,selected)):(active?'打出':'请稍候'),'primary drop','',picked?'':'disabled')}</div>`;
+  return `<div class="actions">${button('settings',icon('gear')+'设置','secondary')}
+    ${button('hint',icon('light')+'帮我看看','hint','',waiting(g)?'':'disabled')}${right}</div>`;
 }
 function board(g) {
-  return `<section class="view board" aria-label="上海麻将">
+  return `<section class="view board" aria-label="家常麻将">
     <div class="desk"><div class="felt" role="group" aria-label="四家围桌，点座位或桌上的牌可放大">
-      <header><span class="left">余 <b>${g.wall.length}</b> 张</span>
-        ${button('settings',icon('gear')+'设置')}</header>
+      <header class="left">余 <b>${g.wall.length}</b> 张</header>
       ${DESK_ORDER.map(i=>seatView(g,i)).join('')}
       <div class="stage from-${g.event.seat}" aria-live="polite" aria-atomic="true">
         <div class="roundel" aria-hidden="true"></div>${latest(g)}
@@ -2085,12 +2066,12 @@ function rulesBody() {
     <h3>先选，再打</h3>
     <p>您和三位电脑牌友打牌。按我、下家、对家、上家的顺序轮流摸打。庄家先打，每局轮庄。</p>
     <p>您的手牌在最下方排成一排，新摸的牌单独标在右边。点一张，桌心就会放大并报牌名。点别的牌或按「左一张」「右一张」都能改选，按「打出」才算数。</p>
-    <p>点「帮我看看」才会给建议，牌友会一直等您。</p>
+    <p>点「帮我看看」才会给建议，牌友会一直等您。点左下角的「设置」可以暂停牌局。</p>
     <h3>看牌桌</h3>
     <p>您坐在下方，左上是上家，正上是对家，右上是下家。各家面前摆着吃碰杠、花牌和打出的牌。名字旁是手牌张数，不含亮牌和补出的花。别家的暗杠只看得到牌背。</p>
     <p>靠近座位的蓝框分组摆放吃、碰和杠，花牌另放在标有「花」的紫红框。朝桌心的「出牌」区按先后排。金箭头指着三位牌友各自留在桌上的最后一张，红色「刚」字标出全桌最新的一张。</p>
     <p>被吃、碰、杠或和走的牌不再留在原处。牌多时可在各区上下滑动，↕ 表示还有旧牌。点座位或面前的牌可以暂停放大，再点单张能听牌名。</p>
-    <h3>上海家常玩法</h3>
+    <h3>基本玩法</h3>
     <p>万、筒、条，东南西北、中发白，加上春夏秋冬、梅兰竹菊，共 144 张。无百搭，不必敲。庄家 14 张，其他人 13 张。摸到花，自动从牌尾补，补到花就再补。</p>
     <h3>怎么和牌（读 hú）</h3>
     <p>四组牌加一对就能和。每组可以是同花色相连的三张，或三张相同的牌，杠也算一组。字牌不能连成顺子。</p>
